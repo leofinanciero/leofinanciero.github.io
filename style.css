@@ -148,3 +148,9 @@ nav { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: ce
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+.ticker-frame { display: block; width: 100%; height: 30px; border: 0; }
+@media (max-width: 53.99rem) {
+  #perfil > div:first-child { text-align: center; }
+  .portrait { width: clamp(9rem, 57vw, 14rem); margin: .85rem auto 0; }
+}
