@@ -26,7 +26,7 @@ a { color: inherit; text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: .15em; }
 .utility, nav, footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .8rem 1.5rem; padding-block: .85rem; }
 .utility { color: var(--muted); font-size: .8rem; border-bottom: 1px solid var(--rule); }
-#visits { display: inline-block; margin-inline-start: .9rem; }
+#visits { display: inline-flex; align-items: center; gap: .35rem; margin-inline-start: .9rem; }
 .controls, .navlinks, .links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .controls { gap: .3rem; }
 button, select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: .3rem; min-height: 2.35rem; padding: .25rem .55rem; cursor: pointer; }

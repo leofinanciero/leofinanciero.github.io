@@ -27,7 +27,7 @@ const translations = {
   'Correo GBM': ['Email GBM', 'E-mail GBM', 'E-mail GBM'],
   'Reducir texto': ['Decrease text size', 'Réduire la taille du texte', 'Diminuir o texto'],
   'Aumentar texto': ['Increase text size', 'Agrandir le texte', 'Aumentar o texto'],
-  'Visitas en este navegador': ['Visits in this browser', 'Visites dans ce navigateur', 'Visitas neste navegador'],
+  'Visitas totales': ['Total visits', 'Total des visites', 'Total de visitas'],
   'Hipotecas e inversiones': ['Mortgages and investments', 'Prêts immobiliers et investissements', 'Financiamento imobiliário e investimentos'],
 };
 
@@ -39,7 +39,6 @@ const theme = document.querySelector('#theme');
 const smaller = document.querySelector('#smaller');
 const larger = document.querySelector('#larger');
 const clock = document.querySelector('#clock');
-const visits = document.querySelector('#visits');
 const labels = [...document.querySelectorAll('[data-t]')].map(element => ({
   element,
   key: element.dataset.t,
@@ -53,10 +52,6 @@ function read(key) {
 function save(key, value) {
   try { localStorage.setItem(key, String(value)); } catch {}
 }
-
-const oldVisits = Number(read('visits'));
-const count = Number.isSafeInteger(oldVisits) && oldVisits >= 0 ? oldVisits + 1 : 1;
-save('visits', count);
 
 let dateFormat;
 let size = Number(root.style.fontSize.replace('%', '')) || 100;
@@ -83,7 +78,6 @@ function setLanguage(code) {
     dateStyle: 'medium', timeStyle: 'medium', timeZone: 'America/Mexico_City',
   });
   clock.title = 'Guanajuato';
-  visits.textContent = translate('Visitas en este navegador') + ' · ' + count.toLocaleString(locale);
   document.querySelector('#year').textContent = new Intl.DateTimeFormat('es-MX', {
     year: 'numeric', timeZone: 'America/Mexico_City',
   }).format(new Date());
