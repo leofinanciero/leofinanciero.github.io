@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leo Flores | Hipotecas e inversiones</title>
+<meta name="description" content="Leovigildo Flores Campos. Asesor hipotecario SOC y asesor financiero afiliado a GBM en Guanajuato, México.">
+<link rel="canonical" href="https://leofinanciero.github.io/">
+<script>
+try {
+  document.documentElement.dataset.theme = localStorage.getItem('theme') || 'auto';
+  const size = Number(localStorage.getItem('size') || 100);
+  if ([90,100,110,120,130,140,150].includes(size)) document.documentElement.style.fontSize = size + '%';
+} catch {}
+</script>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="wrap">
+  <div class="utility">
+    <div><time id="clock"></time><span id="visits"></span></div>
+    <div class="controls">
+      <label><span class="sr" data-t="Tema">Tema</span><select id="theme"><option value="auto" data-t="Sistema">Sistema</option><option value="light" data-t="Claro">Claro</option><option value="dark" data-t="Oscuro">Oscuro</option></select></label>
+      <button id="smaller" type="button" aria-label="Reducir texto">A−</button>
+      <button id="larger" type="button" aria-label="Aumentar texto">A+</button>
+      <label><span class="sr" data-t="Idioma">Idioma</span><select id="language"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option><option value="pt">Português</option></select></label>
+    </div>
+  </div>
+  <nav aria-label="Leo Flores">
+    <a class="identity" href="./"><span class="mark">LF</span> Leo Flores</a>
+    <div class="navlinks"><a href="#asesoria" data-t="Asesoría">Asesoría</a><a href="#apps" data-t="Herramientas">Herramientas</a><a href="#contacto" data-t="Contacto">Contacto</a></div>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="name">
+    <div>
+      <p class="eyebrow" data-t="Guanajuato · México">Guanajuato · México</p>
+      <h1 id="name">Leo <em>Flores</em></h1>
+      <p class="fullname">Leovigildo Flores Campos</p>
+      <p class="lede" data-t="intro">Te ayudo a comparar créditos hipotecarios y a construir una estrategia de inversión acorde con tus objetivos.</p>
+      <a class="primary" href="#contacto"><span data-t="Hablemos">Hablemos</span> <span aria-hidden="true">↗</span></a>
+    </div>
+    <aside class="credential">
+      <span class="seal" aria-hidden="true">✦</span>
+      <p class="eyebrow">AMIB · Serie 210</p>
+      <h2 data-t="cert">Asesor en Estrategias de Inversión</h2>
+      <a href="https://www.credly.com/badges/a4255736-e710-4d32-ad39-154b84145776/linked_in_profile"><span data-t="Ver credencial">Ver credencial</span> ↗</a>
+    </aside>
+  </section>
+  <section id="asesoria" class="section">
+    <h2 data-t="Asesoría">Asesoría</h2>
+    <div class="grid two">
+      <article><p class="eyebrow">SOC ASESORES · CREDINVESTA</p><h3 data-t="Hipotecas y crédito">Hipotecas y crédito</h3><p data-t="mortgage">Compara opciones para comprar, construir o remodelar tu vivienda, cambiar tu hipoteca o financiar tu negocio.</p><div class="links"><a href="https://socasesores.com/oficinas/guanajuato/guanajuato/credinvesta" data-t="Ver oficina SOC">Ver oficina SOC</a><a href="https://socasesores.com/micrositios-asesores/leovigildo-flores-campos" data-t="Mi perfil SOC">Mi perfil SOC</a></div></article>
+      <article><p class="eyebrow">GBM CASA DE BOLSA</p><h3 data-t="Inversiones">Inversiones</h3><p data-t="investment">Soy asesor financiero afiliado a GBM. Mi experiencia incluye administración de portafolios, tesorería y análisis financiero.</p><div class="links"><a href="https://gbm.com/asesores-directorio/" data-t="Directorio GBM">Directorio GBM</a><a href="mailto:lfloresc@afa.gbm.com" data-t="Consultar sobre inversiones">Consultar sobre inversiones</a></div></article>
+    </div>
+  </section>
+  <section id="apps" class="section">
+    <h2 data-t="Herramientas">Herramientas</h2>
+    <div class="grid three">
+      <a class="app" href="https://flipnews.vercel.app"><span class="app-icon" aria-hidden="true">▤</span><h3>FlipNews</h3><p data-t="Noticias en tiempo real">Noticias en tiempo real</p><span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="app" href="https://leofinanciero.github.io/inversiones/pulso/terminal.html"><span class="app-icon" aria-hidden="true">↝</span><h3>Pulso</h3><p data-t="Monitor de mercados financieros">Monitor de mercados financieros</p><span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="app" href="https://leofinanciero.github.io/Calcisr"><span class="app-icon" aria-hidden="true">%</span><h3>CalcISR</h3><p data-t="Calculadora de impuestos por compraventa de inmuebles">Calculadora de impuestos por compraventa de inmuebles</p><span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section class="contact" id="contacto">
+    <h2 data-t="Hablemos">Hablemos</h2>
+    <div class="links"><a href="https://wa.me/524731200537">WhatsApp ↗</a><a href="mailto:leflores@socasesores.com" data-t="Correo SOC">Correo SOC</a><a href="mailto:lfloresc@afa.gbm.com" data-t="Correo GBM">Correo GBM</a></div>
+  </section>
+</main>
+<footer class="wrap"><span>© <span id="year"></span> Leovigildo Flores Campos</span><div class="links"><a href="https://www.linkedin.com/in/leovigildofc/">LinkedIn ↗</a><a href="https://x.com/leofinanciero">X · @leofinanciero ↗</a><a href="https://github.com/leofinanciero">GitHub ↗</a></div></footer>
+</body>
+</html>
