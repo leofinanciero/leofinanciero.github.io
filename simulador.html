@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de inversiones | Leo Flores</title>
+<meta name="description" content="Compara asignaciones ilustrativas por perfil y consulta los rendimientos de fondos GBM y ETF.">
+<link rel="stylesheet" href="style.css">
+<style>
+  .sim-form { max-width: 54rem; margin-inline: auto; }
+  .sim-actions { margin-top: 1.2rem; }
+  .sim-output { scroll-margin-top: 1rem; }
+  .sim-table { overflow-x: auto; border: 1px solid var(--line); border-radius: .65rem; margin-block: 1rem; }
+  .sim-table table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+  .sim-table th, .sim-table td { padding: .65rem .85rem; border-bottom: 1px solid var(--line); }
+  .sim-table td:first-child { min-width: 10rem; }
+  .sim-table td:not(:first-child), .sim-table th { white-space: nowrap; }
+  .sim-table small { display: block; white-space: normal; color: var(--muted); }
+  .sim-table thead, .sim-table tfoot { background: var(--band); font-weight: 700; }
+  .sim-table tbody tr:hover { background: var(--surface); }
+  .sim-notes { max-width: 78ch; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <nav aria-label="Leo Flores">
+    <a class="identity" href="./"><span class="mark" aria-hidden="true">LF</span><span>Leo Flores <small>@leofinanciero</small></span></a>
+    <a class="button nav-cta" href="./#solicitud">Agendar asesoría</a>
+    <div class="navlinks"><a href="./">Inicio</a><a href="inversiones.html">Inversiones y mercados</a><a href="#rendimientos">Rendimientos</a></div>
+  </nav>
+</header>
+<main>
+  <section class="hero-band"><div class="wrap hero"><div>
+    <p class="eyebrow">Inversiones</p>
+    <h1>Simulador de portafolio</h1>
+    <p class="lede">Explora una distribución ilustrativa por fondo según el plazo, la liquidez que necesitas y las pérdidas que puedes asumir.</p>
+  </div></div></section>
+  <section class="wrap section" aria-label="Cuestionario de perfil">
+    <form class="sim-form" id="sim-form" method="post">
+      <h2>Tu perfil de inversión</h2>
+      <div class="fields">
+        <label>Nombre <input name="name" required maxlength="100" autocomplete="given-name"></label>
+        <label>Importe en MXN <input name="amount" type="number" inputmode="decimal" min="0.01" max="1000000000" step="0.01" required></label>
+        <label>¿Cuándo necesitarás el dinero?
+          <select name="term" required><option value="">Selecciona</option><option value="0">En menos de un año</option><option value="1">Entre uno y tres años</option><option value="2">Entre tres y cinco años</option><option value="3">En cinco años o más</option></select>
+        </label>
+        <label>¿Qué parte podrías necesitar de imprevisto?
+          <select name="liquidity" required><option value="">Selecciona</option><option value="0">La mayor parte</option><option value="1">Una parte</option><option value="2">Poco o nada</option></select>
+        </label>
+        <label>¿Qué caída temporal podrías asumir sin afectar tus planes?
+          <select name="loss" required><option value="">Selecciona</option><option value="0">Menos de 5%</option><option value="1">Entre 5% y 10%</option><option value="2">Entre 10% y 20%</option><option value="3">Más de 20%</option></select>
+        </label>
+        <label>¿Qué harías ante una caída de 15%?
+          <select name="reaction" required><option value="">Selecciona</option><option value="0">Vendería para limitar la pérdida</option><option value="1">Revisaría el plan antes de decidir</option><option value="2">Mantendría el plan si mi objetivo sigue vigente</option></select>
+        </label>
+        <label>¿Cuál es tu objetivo principal?
+          <select name="goal" required><option value="">Selecciona</option><option value="0">Preservar el capital</option><option value="1">Equilibrar estabilidad y crecimiento</option><option value="2">Buscar crecimiento a largo plazo</option></select>
+        </label>
+        <label>¿Qué experiencia tienes?
+          <select name="experience" required><option value="">Selecciona</option><option value="0">Solo ahorro bancario o ninguna</option><option value="1">Instrumentos de deuda o fondos</option><option value="2">Fondos de acciones o ETF</option></select>
+        </label>
+      </div>
+      <p class="form-note">Tu nombre, importe y respuestas se usan en esta pestaña. No se guardan ni se envían.</p>
+      <button class="button" type="submit" disabled>Simular portafolio</button>
+      <noscript><p>Activa JavaScript para usar el cuestionario.</p></noscript>
+    </form>
+  </section>
+  <section class="wrap section sim-output" id="resultado" hidden tabindex="-1" aria-labelledby="result-title">
+    <h2 id="result-title">Distribución ilustrativa</h2>
+    <p id="profile-result"></p>
+    <p id="allocation-result"></p>
+    <div class="sim-table" tabindex="0" role="region" aria-label="Distribución por instrumento">
+      <table><thead><tr><th scope="col">Fondo o ETF</th><th scope="col">Asignación</th><th scope="col">Importe objetivo</th><th scope="col">L12M</th><th scope="col">TRE 5 años</th></tr></thead><tbody id="allocation"></tbody><tfoot><tr><th scope="row">Total</th><td>100%</td><td id="total"></td><td colspan="2"></td></tr></tfoot></table>
+    </div>
+    <p class="sim-notes">Los importes son objetivos en MXN. La ejecución depende de series elegibles, mínimos, disponibilidad, precio y tamaño de lote. Este ejercicio no sustituye el perfilamiento formal ni una recomendación personalizada.</p>
+  </section>
+  <section class="wrap section" id="rendimientos">
+    <h2>Rendimientos por instrumento</h2>
+    <p class="sim-notes"><strong>L12M</strong> es el rendimiento publicado de los últimos 12 meses. <strong>TRE 5 años</strong> es el rendimiento acumulado. Para los ETF se convierte el 5 años anualizado publicado por Vanguard a acumulado. Cuando no se verificó un dato histórico a cinco años, se muestra <strong>L12M × 5</strong> como referencia lineal, sin capitalización ni carácter de pronóstico. N/D indica que falta un L12M verificable para esa serie.</p>
+    <p class="sim-notes">Para fondos GBM se usa el rendimiento neto del DICI. Los ETF se muestran a valor liquidativo en USD; su rendimiento en MXN cambia con el tipo de cambio. Los rendimientos pasados no garantizan resultados futuros.</p>
+    <div class="links"><a href="https://gbm.com/soluciones-de-inversion/fondos/">Catálogo de fondos GBM</a><a href="https://www.gbmfondos.com.mx/informacion-para-inversionistas">Información para inversionistas · GBM Fondos</a></div>
+    <div class="sim-table" tabindex="0" role="region" aria-label="Historial de rendimientos">
+      <table><thead><tr><th scope="col">Instrumento y ficha</th><th scope="col">Serie</th><th scope="col">L12M</th><th scope="col">TRE 5 años</th><th scope="col">Referencia de ficha</th></tr></thead><tbody id="funds"></tbody></table>
+    </div>
+  </section>
+</main>
+<footer class="footer"><div class="wrap footer-inner"><span>Leo Flores · @leofinanciero</span><a href="./#contacto">Contacto</a></div></footer>
+<script>
+try {
+  document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  const size = Number(localStorage.getItem("size") || 100);
+  if ([90, 100, 110, 120, 130, 140, 150].includes(size)) {
+    document.documentElement.style.fontSize = size + "%";
+  }
+} catch {}
+</script>
+<script>
+const funds = [
+  {
+    "code": "GBMAAA",
+    "name": "Global Innovation Fund",
+    "series": "BO",
+    "l12": 6.316,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMAAA.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": ""
+  },
+  {
+    "code": "GBMALFA",
+    "name": "Renta Variable Mexicana Eficiente",
+    "series": "BO",
+    "l12": 26.954,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMALFA.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": ""
+  },
+  {
+    "code": "GBMCASH",
+    "name": "Liquidez en Dólares",
+    "series": "BO",
+    "l12": 7.495,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCASH.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMCRE",
+    "name": "México Small & Mid Caps",
+    "series": "BO",
+    "l12": 6.401,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCRE.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": ""
+  },
+  {
+    "code": "GBMDINT",
+    "name": "Deuda Internacional en Pesos",
+    "series": "BO",
+    "l12": 5.519,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDINT.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMDIV2",
+    "name": "Deuda Corporativa Alto Rend.",
+    "series": "BO",
+    "l12": 4.373,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDIV2.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMDOL",
+    "name": "Dólares Corto Plazo",
+    "series": "BO",
+    "l12": 9.487,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDOL.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMF2",
+    "name": "Deuda tasa Flotante",
+    "series": "BF",
+    "l12": 4.267,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMF2.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMF3",
+    "name": "Deuda Mediano Plazo",
+    "series": "BF",
+    "l12": 5.924,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMF3.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMGMP+",
+    "name": "Multiactivo de Todo el Mundo",
+    "series": "BO",
+    "l12": null,
+    "annual5": null,
+    "cut": "Serie y periodo por confirmar",
+    "source": "https://gbm.com/soluciones-de-inversion/fondos/detalle/gmp-2/",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": "Sin L12M verificable para la serie de la propuesta."
+  },
+  {
+    "code": "GBMGUB",
+    "name": "Deuda Guber Mediano Plazo",
+    "series": "BF",
+    "l12": 6.399,
+    "annual5": null,
+    "cut": "Ficha con cartera de mayo 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGUB.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMGUBL",
+    "name": "Deuda Guber Corto Plazo",
+    "series": "BF",
+    "l12": 4.858,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGUBL.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMINT",
+    "name": "US Growth Equities",
+    "series": "BO",
+    "l12": 2.39,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMINT.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": ""
+  },
+  {
+    "code": "GBMM3",
+    "name": "Deuda Mediano Plazo",
+    "series": "BE",
+    "l12": 6.618,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMM3.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": "Serie institucional; excluida de las asignaciones."
+  },
+  {
+    "code": "GBMMOD",
+    "name": "México Top Picks",
+    "series": "BO",
+    "l12": null,
+    "annual5": null,
+    "cut": "Oct. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMMOD.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": "La ficha BO indica N/D."
+  },
+  {
+    "code": "GBMNEAR",
+    "name": "Nearshoring Mexico",
+    "series": "BO",
+    "l12": 28.624,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMNEAR.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": ""
+  },
+  {
+    "code": "GBMPAT",
+    "name": "Deuda Largo Plazo",
+    "series": "BF",
+    "l12": 5.894,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPAT.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMPDEU",
+    "name": "Portafolio Optimizado de Deuda",
+    "series": "B",
+    "l12": 6.125,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPDEU.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMRETO",
+    "name": "Deuda Tactica",
+    "series": "BF",
+    "l12": 5.548,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMRETO.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "GBMTRV",
+    "name": "Global Core Equities",
+    "series": "BO",
+    "l12": 11.537,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMTRV.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": ""
+  },
+  {
+    "code": "GBMUSD",
+    "name": "Dólares Mediano Plazo",
+    "series": "BO",
+    "l12": 7.82,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMUSD.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": ""
+  },
+  {
+    "code": "VOO",
+    "name": "Vanguard S&P 500 ETF",
+    "series": "NAV",
+    "l12": 8.44,
+    "annual5": 11.5,
+    "cut": "Nov. 2026",
+    "source": "https://advisors.vanguard.com/investments/products/voo/vanguard-s-and-p-500-etf",
+    "etf": true,
+    "group": "Renta Variable",
+    "note": ""
+  },
+  {
+    "code": "VT",
+    "name": "Vanguard Total World Stock ETF",
+    "series": "NAV",
+    "l12": 9.05,
+    "annual5": 9.88,
+    "cut": "Nov. 2026",
+    "source": "https://advisors.vanguard.com/investments/products/vt/vanguard-total-world-stock-etf",
+    "etf": true,
+    "group": "Renta Variable",
+    "note": ""
+  },
+  {
+    "code": "VGT",
+    "name": "Vanguard Information Technology ETF",
+    "series": "NAV",
+    "l12": 13.41,
+    "annual5": 14.43,
+    "cut": "Nov. 2026",
+    "source": "https://advisors.vanguard.com/investments/products/vgt/vanguard-information-technology-etf",
+    "etf": true,
+    "group": "Renta Variable",
+    "note": ""
+  },
+  {
+    "code": "VUG",
+    "name": "Vanguard Morningstar Growth ETF",
+    "series": "NAV",
+    "l12": 0.52,
+    "annual5": 9.84,
+    "cut": "Nov. 2026",
+    "source": "https://advisors.vanguard.com/investments/products/vug/vanguard-morningstar-growth-etf",
+    "etf": true,
+    "group": "Renta Variable",
+    "note": ""
+  }
+];
+const portfolios = [
+  { name: "Liquidez", weights: { GBMGUBL: 100 } },
+  { name: "Conservador", weights: { GBMGUBL: 70, GBMF2: 30 } },
+  { name: "Moderado", weights: { GBMGUBL: 10, GBMF3: 20, GBMGUB: 30, GBMTRV: 20, GBMINT: 15, VT: 3, VGT: 2 } },
+  { name: "Crecimiento", weights: { GBMGUBL: 10, GBMF3: 10, GBMGUB: 10, GBMTRV: 40, GBMINT: 10, VT: 15, GBMALFA: 5 } },
+];
+
+function profileIndex({ term, liquidity, loss, reaction, goal, experience }) {
+  if (term === 0 || liquidity === 0 || loss === 0) return 0;
+  if (term === 1 || loss === 1 || reaction === 0 || goal === 0) return 1;
+  if (term === 3 && liquidity === 2 && loss === 3 && reaction === 2 &&
+      goal === 2 && experience === 2) return 3;
+  return 2;
+}
+
+const percent = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 3 });
+const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+const formatReturn = value => value === null ? "N/D" : percent.format(value) + "%";
+
+function fiveYear(fund) {
+  if (fund.annual5 !== null) {
+    return { value: ((1 + fund.annual5 / 100) ** 5 - 1) * 100, label: "Histórico acumulado" };
+  }
+  if (fund.l12 === null) return { value: null, label: "" };
+  return { value: fund.l12 * 5, label: "L12M × 5" };
+}
+
+function cell(row, value, detail) {
+  const td = row.insertCell();
+  td.textContent = value;
+  if (detail) {
+    const small = document.createElement("small");
+    small.textContent = detail;
+    td.append(small);
+  }
+  return td;
+}
+
+function instrument(row, fund) {
+  const td = cell(row, "", fund.name);
+  const link = document.createElement("a");
+  link.textContent = fund.code;
+  link.href = fund.source;
+  td.prepend(link);
+}
+
+function yieldCells(row, fund) {
+  const five = fiveYear(fund);
+  cell(row, formatReturn(fund.l12), fund.etf ? "USD · NAV" : "");
+  cell(row, formatReturn(five.value), five.label);
+}
+
+for (const fund of funds) {
+  const row = document.querySelector("#funds").insertRow();
+  instrument(row, fund);
+  cell(row, fund.series);
+  yieldCells(row, fund);
+  cell(row, fund.cut, fund.note);
+}
+
+// Repartir los centavos restantes por el mayor residuo mantiene exacto el total.
+function allocate(cents, weights) {
+  const positions = Object.entries(weights).map(([code, weight]) => {
+    const numerator = cents * weight;
+    return { code, weight, cents: Math.floor(numerator / 100), remainder: numerator % 100 };
+  });
+  const missing = cents - positions.reduce((sum, position) => sum + position.cents, 0);
+  [...positions].sort((a, b) => b.remainder - a.remainder).slice(0, missing)
+    .forEach(position => { position.cents += 1; });
+  return positions;
+}
+
+const form = document.querySelector("#sim-form");
+const output = document.querySelector("#resultado");
+form.elements.name.addEventListener("input", () => form.elements.name.setCustomValidity(""));
+form.addEventListener("input", () => { output.hidden = true; });
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const values = new FormData(form);
+  const name = String(values.get("name")).trim();
+  form.elements.name.setCustomValidity(name ? "" : "Escribe tu nombre.");
+  if (!form.reportValidity()) return;
+  const answers = Object.fromEntries(["term", "liquidity", "loss", "reaction", "goal", "experience"]
+    .map(key => [key, Number(values.get(key))]));
+  const cents = Math.round(Number(values.get("amount")) * 100);
+  const model = portfolios[profileIndex(answers)];
+  const positions = allocate(cents, model.weights);
+  const body = document.querySelector("#allocation");
+  body.replaceChildren();
+  let debt = 0;
+  for (const position of positions) {
+    const fund = funds.find(item => item.code === position.code);
+    if (fund.group === "Renta Fija") debt += position.weight;
+    const row = body.insertRow();
+    instrument(row, fund);
+    cell(row, position.weight + "%");
+    cell(row, money.format(position.cents / 100));
+    yieldCells(row, fund);
+  }
+  document.querySelector("#profile-result").textContent = name + " · Perfil ilustrativo: " + model.name;
+  document.querySelector("#allocation-result").textContent = debt + "% renta fija · " + (100 - debt) + "% renta variable";
+  document.querySelector("#total").textContent = money.format(cents / 100);
+  output.hidden = false;
+  output.focus();
+});
+form.querySelector("button").disabled = false;
+</script>
+</body>
+</html>
