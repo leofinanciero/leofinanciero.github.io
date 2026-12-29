@@ -42,6 +42,10 @@ summary {cursor:pointer;font-weight:700;padding:1rem 0}
  .sim-table small,.sim-notes,a {color:inherit!important}
  thead {display:table-header-group} tfoot{display:table-row-group}
 }
+.pie-layout {display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap}
+#mix-chart {width:140px;height:140px}
+#mix-legend {white-space:pre-line}
+@media print {.pie-layout {break-inside:avoid} #mix-chart {width:105px;height:105px}}
 </style>
 </head>
 <body>
@@ -92,7 +96,15 @@ summary {cursor:pointer;font-weight:700;padding:1rem 0}
     <div class="editor fields"><label>Agregar un fondo <select id="add-fund"></select></label><button type="button" class="button" id="add">Agregar</button><button type="button" class="button" id="print">Imprimir o guardar PDF</button></div>
     <p class="editor" id="validation" role="status"></p>
     <p class="sim-notes">Los importes son objetivos en MXN. La ejecución depende de series elegibles, mínimos, disponibilidad, precio y tamaño de lote. Este ejercicio no sustituye el perfilamiento formal ni una recomendación personalizada.</p>
-  <h3>Notas de la propuesta</h3>
+  <section class="projection">
+<h3>Distribución elegida</h3>
+<div class="pie-layout"><canvas id="mix-chart" width="240" height="240" role="img"></canvas><p id="mix-legend"></p></div>
+<h3>Proyección con capitalización anual</h3>
+<p id="projection-rate"></p>
+<div class="sim-table"><table><thead><tr><th>Años</th><th>Capital inicial</th><th>Rendimiento acumulado en MXN</th><th>Capital final</th></tr></thead><tbody id="projection-values"></tbody></table></div>
+<p class="sim-notes">Se reinvierte el rendimiento a una tasa constante. Importes nominales, sin aportaciones ni retiros y sin ajustes adicionales por inflación o impuestos personales. Las tasas futuras pueden variar.</p>
+</section>
+<h3>Notas de la propuesta</h3>
 <ol class="sim-notes">
 <li>Los rendimientos se reflejan en el valor de las participaciones conforme a la valuación y política de cada fondo. Algunos fondos acumulan intereses.</li>
 <li>La proyección se hace con rendimientos históricos de los fondos.</li>
@@ -109,7 +121,7 @@ summary {cursor:pointer;font-weight:700;padding:1rem 0}
 </ol><p class="sim-notes">Esta simulación es ilustrativa y no constituye una recomendación de inversión ni sustituye el perfilamiento y la asesoría previstos en el marco aplicable a los servicios de inversión. Consulta la guía de la AMIB.</p>
 </section>
   <section class="wrap section" id="rendimientos">
-    <p>Universo de fondos GBM con series identificadas para personas físicas. Confirma disponibilidad y condiciones de acceso con la distribuidora. Las estrategias mixtas aparecen en el catálogo para consulta porque su composición puede variar y no permite garantizar la mezcla solicitada.</p>
+    <p>Universo de fondos GBM con series identificadas para personas físicas. Confirma disponibilidad y condiciones de acceso con la distribuidora. Las estrategias mixtas con composición identificada pueden entrar en la propuesta. Las demás quedan disponibles para consulta.</p>
     <h2>Rendimientos por instrumento</h2>
     <p class="sim-notes"><strong>L12M</strong> es el rendimiento publicado de los últimos 12 meses. <strong>TRE 5 años</strong> es el rendimiento acumulado. Cuando no se verificó un dato histórico a cinco años, se muestra <strong>L12M × 5</strong> como referencia lineal, sin capitalización ni carácter de pronóstico. N/D indica que falta un L12M verificable para esa serie.</p>
     <p class="sim-notes">Para fondos GBM se usa el rendimiento neto del DICI. Los rendimientos pasados no garantizan resultados futuros.</p>
@@ -708,10 +720,13 @@ const funds = [
     "strategy": "Estrategia multiactivo discrecional",
     "name": "Estrategia multiactivo discrecional",
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM103.pdf",
-    "l12": null,
+    "l12": 12.382,
     "annual5": null,
-    "cut": "Consultar ficha",
-    "usd": false
+    "cut": "Nov. 2026",
+    "usd": false,
+    "fixedShare": 0.34978741055688056,
+    "coverage": 96.43,
+    "composition": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/carteramensual/cartera_mensual_GBM103.pdf"
   },
   {
     "code": "GBM104",
@@ -804,10 +819,13 @@ const funds = [
     "strategy": "Estrategia multiactivo discrecional",
     "name": "Estrategia multiactivo discrecional",
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM117.pdf",
-    "l12": null,
+    "l12": 13.693,
     "annual5": null,
-    "cut": "Consultar ficha",
-    "usd": false
+    "cut": "Nov. 2026",
+    "usd": false,
+    "fixedShare": 0.13623041940373926,
+    "coverage": 98.95,
+    "composition": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/carteramensual/cartera_mensual_GBM117.pdf"
   },
   {
     "code": "GBMGLB",
@@ -845,9 +863,9 @@ const funds = [
     "code": "GMP+",
     "name": "Multiactivo de Todo el Mundo",
     "series": "BO",
-    "l12": null,
+    "l12": 9.019,
     "annual5": null,
-    "cut": "Serie y periodo por confirmar",
+    "cut": "Nov. 2026",
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GMPMAS.pdf",
     "etf": false,
     "group": "Renta Variable",
@@ -858,7 +876,10 @@ const funds = [
     "risk": 2,
     "minimum": 0,
     "strategy": "Estrategia de retorno objetivo",
-    "usd": false
+    "usd": false,
+    "fixedShare": 0.48223350253807107,
+    "coverage": 94.56,
+    "composition": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/carteramensual/cartera_mensual_GMPMAS.pdf"
   },
   {
     "code": "NUMC",
@@ -906,10 +927,13 @@ const funds = [
     "strategy": "Fondo de fondos de deuda con complemento variable",
     "name": "Fondo de fondos de deuda con complemento variable",
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPCON.pdf",
-    "l12": null,
+    "l12": 4.238,
     "annual5": null,
-    "cut": "Consultar ficha",
-    "usd": false
+    "cut": "Nov. 2026",
+    "usd": false,
+    "fixedShare": 0.9077862595419847,
+    "coverage": 98.25,
+    "composition": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/carteramensual/cartera_mensual_GBMPCON.pdf"
   },
   {
     "code": "REGIOB",
@@ -940,8 +964,11 @@ const funds = [
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_REGIOC.pdf",
     "l12": null,
     "annual5": null,
-    "cut": "Consultar ficha",
-    "usd": false
+    "cut": "Nov. 2026",
+    "usd": false,
+    "fixedShare": 0.8765999999999999,
+    "coverage": 100.0,
+    "composition": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/carteramensual/cartera_mensual_REGIOC.pdf"
   },
   {
     "code": "SAURORT",
@@ -1032,7 +1059,10 @@ const groups = [
   ["Mercados del portafolio",markets,[50,25,25]]
 ];
 const pct = bp => percent.format(bp/100)+"%";
-const eligible = funds.filter(fund=>fund.kind!=="M");
+const eligible = funds.filter(fund=>fund.kind!=="M" || fund.fixedShare!==undefined);
+function fixedCents(fund,cents){
+  return Math.round(cents*(fund.fixedShare ?? Number(fund.kind==="F")));
+}
 const profiles = ["alta","mediana","baja"];
 let portfolio, capital, requested, messages, allowed;
 const dollars = value => money.format(value/100);
@@ -1106,12 +1136,35 @@ function build(time, target, risk, usd){
   }
   let fx=usd?Math.round(capital*[.05,.10,.20][risk]):0;
   stages.forEach((amount,i)=>{
-    const fixed=amount-stockStages[i];
+    let variable=stockStages[i];
+    let fixed=amount-variable;
+    if(i>=2 && fixed>0 && variable>0){
+      const candidates=allowed.filter(f=>f.kind==="M" && f.months<=(i===2?36:60))
+        .sort((a,b)=>Math.abs(a.risk-risk)-Math.abs(b.risk-risk));
+      // Reserve debt capacity for the requested USD sleeve before sizing a mixed fund.
+      const reserve=Math.min(fx,fixed);
+      for(const fund of candidates){
+        const previous=rows.get(fund.code);
+        const prior=previous?.cents||0;
+        const part=Math.floor(Math.min(amount*[.15,.25,.30][risk],(fixed-reserve)/fund.fixedShare,variable/(1-fund.fixedShare)));
+        if(!part || prior+part<fund.minimum*100)continue;
+        const fixedPart=fixedCents(fund,prior+part)-fixedCents(fund,prior);
+        if(fixedPart>fixed-reserve || part-fixedPart>variable)continue;
+        const row=previous||{fund,cents:0,terms:new Set()};
+        row.cents+=part;
+        row.terms.add(i);
+        rows.set(fund.code,row);
+        exposure[fund.region]+=part;
+        fixed-=fixedPart;
+        variable-=part-fixedPart;
+        break;
+      }
+    }
     const slice=i>=2?Math.min(fx,fixed):0;
     const used=slice-allocate(slice,"F",i,true);
     fx-=used;
     allocate(fixed-used,"F",i,false);
-    allocate(stockStages[i],"V",i,false);
+    allocate(variable,"V",i,false);
   });
   if(usd && fx)messages.push("El tramo de deuda de mediano y largo plazo limita el objetivo de fondos en dólares.");
   return rows;
@@ -1119,6 +1172,43 @@ function build(time, target, risk, usd){
 
 const body=document.querySelector("#allocation");
 const selector=document.querySelector("#add-fund");
+function updateProjection(total){
+  const chart=document.querySelector("#mix-chart");
+  const ctx=chart.getContext("2d");
+  ctx.clearRect(0,0,240,240);
+  let start=-Math.PI/2;
+  requested.forEach((bp,i)=>{
+    const end=start+Math.PI*2*bp/10000;
+    ctx.fillStyle=["#145078","#008574"][i];
+    ctx.beginPath();
+    ctx.moveTo(120,120);
+    ctx.arc(120,120,116,start,end);
+    ctx.closePath();
+    ctx.fill();
+    start=end;
+  });
+  const legend="Azul · Renta fija "+pct(requested[0])+"\nVerde · Renta variable "+pct(requested[1]);
+  chart.setAttribute("aria-label",legend);
+  document.querySelector("#mix-legend").textContent=legend;
+  const positions=[...portfolio.values()].filter(row=>row.cents>0 && Number.isFinite(row.fund.l12));
+  const covered=positions.reduce((sum,row)=>sum+row.cents,0);
+  const rate=covered?positions.reduce((sum,row)=>sum+row.cents*row.fund.l12,0)/covered/100:null;
+  const note=document.querySelector("#projection-rate");
+  const table=document.querySelector("#projection-values");
+  table.replaceChildren();
+  if(total!==capital || !covered){
+    note.textContent=total!==capital?"Completa el importe de la cartera para calcular la proyección.":"Sin rendimientos L12M verificables para estimar la tasa.";
+    return;
+  }
+  note.textContent="Tasa anual ilustrativa "+pct(rate*10000)+" · Promedio ponderado del L12M neto publicado. Cobertura "+pct(10000*covered/total)+
+    (covered<total?". La proyección aplica al capital completo la tasa del segmento con datos, como supuesto para el resto.":".");
+  for(const years of [5,10,20]){
+    const final=Math.round(capital*(1+rate)**years);
+    const row=table.insertRow();
+    for(const value of [years,dollars(capital),dollars(final-capital),dollars(final)])cell(row,String(value));
+  }
+}
+
 function refresh(){
   let sum=0;
   let fixed=0;
@@ -1127,7 +1217,7 @@ function refresh(){
   for(const {fund,cents,tr} of portfolio.values()){
     sum+=cents;
     exposure[fund.region]+=cents;
-    if(fund.kind==="F")fixed+=cents;
+    fixed+=fixedCents(fund,cents);
     if(cents<fund.minimum*100 || !cents)minimumOK=false;
     const bp=10000*cents/capital;
     const weight=tr.querySelector("[data-weight]");
@@ -1138,6 +1228,7 @@ function refresh(){
     tr.querySelector(".printed-amount").textContent=dollars(cents);
   }
   const equity=sum-fixed;
+  updateProjection(sum);
   const fixedTarget=Math.round(capital*requested[0]/10000);
   const mixOK=fixed===fixedTarget && equity===capital-fixedTarget;
   document.querySelector("#total").textContent=dollars(sum);
@@ -1159,6 +1250,13 @@ function render(){
     row.tr=tr;
     instrument(tr,fund);
     tr.querySelector("small").textContent=fund.series+" · "+fund.strategy+" · Horizonte de referencia "+fund.months+" meses"+(destinations.size?" · "+[...destinations].map(i=>terms[i]).join(" / "):" · Agregado manualmente");
+    if(fund.fixedShare!==undefined){
+      const detail=tr.querySelector("small");
+      const link=document.createElement("a");
+      link.href=fund.composition;
+      link.textContent="Cartera al 30/11/2026";
+      detail.append(" · Mezcla estimada "+pct(fund.fixedShare*10000)+" fija / "+pct((1-fund.fixedShare)*10000)+" variable. Se normaliza sobre "+fund.coverage+"% de posiciones identificadas. ",link);
+    }
     for(const [type,max,step,label] of [["weight",100,".000001","Porcentaje"],["amount",capital/100,".01","Importe en MXN"]]){
       const td=cell(tr,"");
       const input=document.createElement("input");
