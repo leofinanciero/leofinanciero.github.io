@@ -22,7 +22,7 @@ try {
   <nav aria-label="Leo Flores">
     <a class="identity" href="./"><span class="mark" aria-hidden="true">LF</span><span>Leo Flores <small>@leofinanciero</small></span></a>
     <a class="button nav-cta" href="./#solicitud">Agendar Asesoría</a>
-    <div class="navlinks">
+    <div class="navlinks"><a href="#calculadora-hipotecaria">Calculadora hipotecaria</a>
       <a href="./">Inicio</a>
       <a href="hipotecas.html" aria-current=page>Hipotecas y crédito</a>
       <a href="inversiones.html" >Inversiones y mercados</a>
@@ -54,7 +54,76 @@ try {
   <div class="links"><a href="https://socasesores.com/oficinas/guanajuato/guanajuato/credinvesta">Comparador y oficina SOC Credinvesta</a><a href="https://socasesores.com/micrositios-asesores/leovigildo-flores-campos">Perfil y precalificación en SOC</a><a href="mailto:leflores@socasesores.com">Correo SOC</a></div></div>
 </section>
 
+<section class="wrap section" id="calculadora-hipotecaria">
+<h2>Calculadora de crédito hipotecario</h2><p>Estima la mensualidad de una hipoteca para compra con tasa fija y pagos nivelados.</p>
+<form data-calculator="calculadora-hipotecaria"><div class="fields"><label>Precio de la vivienda en MXN<input name="price" type="number" inputmode="decimal" required min="1" max="1000000000" step=".01" value="2000000"></label><label>Enganche (%)<input name="down" type="number" inputmode="decimal" required min="0" max="99.99" step=".01" value="20"></label><label>Plazo en años<input name="years" type="number" inputmode="decimal" required min="1" max="30" step="1" value="20"></label><label>Tasa nominal anual fija (%)<input name="rate" type="number" inputmode="decimal" required min="0" max="50" step=".01" value="10.5"></label><label>Seguros y cargos mensuales en MXN<input name="insurance" type="number" inputmode="decimal" required min="0" max="1000000000" step=".01" value="900"></label><label>Gastos iniciales en MXN<input name="fees" type="number" inputmode="decimal" required min="0" max="1000000000" step=".01" value="0"></label></div>
+<p><button class="button" type="submit">Calcular</button></p>
+<div class="calculator-result" tabindex="-1" role="status" aria-live="polite"></div></form>
+<p>El resultado separa capital, intereses y cargos ingresados. Incluye gastos iniciales solo si los capturas y supone cargos mensuales constantes. Para revisar productos, requisitos y CAT consulta el <a href="https://socasesores.com/simulador-credito-hipotecario/">simulador oficial de SOC</a>.</p></section>
 </main>
+<script>
+(() => {
+  const money = new Intl.NumberFormat("es-MX", {style:"currency", currency:"MXN"});
+  function growth(initial, monthly, annualRate, months) {
+    const logMonthly = Math.log1p(annualRate / 100) / 12;
+    const periodic = Math.expm1(logMonthly);
+    const growthFactor = Math.exp(logMonthly * months);
+    const deposits = initial + monthly * months;
+    const balance = initial * growthFactor + monthly *
+      (periodic === 0 ? months : Math.expm1(logMonthly * months) / periodic);
+    return [["Capital aportado",deposits],["Rendimiento acumulado",balance-deposits],["Saldo proyectado",balance]];
+  }
+  for (const form of document.querySelectorAll("[data-calculator]")) {
+    const output = form.querySelector(".calculator-result");
+    form.addEventListener("input", () => output.replaceChildren());
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const values = Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,Number(value)]));
+      let results;
+      if (form.dataset.calculator === "calculadora-hipotecaria") {
+        const {price, down, years, rate, insurance, fees} = values;
+        const principal = price * (1-down/100);
+        const months = years * 12;
+        const periodic = rate / 1200;
+        const payment = periodic === 0 ? principal / months :
+          principal * periodic / -Math.expm1(-months * Math.log1p(periodic));
+        results = [["Enganche",price-principal],["Crédito estimado",principal],["Mensualidad de capital e intereses",payment],
+          ["Mensualidad con cargos capturados",payment+insurance],["Intereses durante el plazo",payment*months-principal],
+          ["Desembolso inicial con gastos",price-principal+fees],
+          ["Desembolso total con enganche y gastos",price-principal+fees+(payment+insurance)*months]];
+      } else if (form.dataset.calculator === "ppr") {
+        const {age,retirement,initial,monthly,rate,income,other,contribution,uma,tax} = values;
+        if (retirement <= age) {
+          output.textContent = "La edad al retiro debe ser mayor que la edad actual.";
+          form.elements.retirement.focus();
+          return;
+        }
+        const limit = Math.min(income*.10,uma*5);
+        const deductible = Math.min(contribution,Math.max(0,limit-other));
+        results = [...growth(initial,monthly,rate,(retirement-age)*12),["Tope anual compartido",limit],
+          ["Disponible para deducir en este PPR",Math.max(0,limit-other)],
+          ["Aportación deducible estimada",deductible],["Aportación no deducible en este cálculo",contribution-deductible],
+          ["Ahorro estimado de ISR del ejercicio",deductible*tax/100]];
+      } else {
+        results = growth(values.initial,values.monthly,values.rate,values.years*12);
+      }
+      const list = document.createElement("dl");
+      for (const [label,value] of results) {
+        const term = document.createElement("dt");
+        const amount = document.createElement("dd");
+        term.textContent = label;
+        amount.textContent = money.format(value);
+        amount.style.fontWeight = "700";
+        amount.style.margin = "0 0 .65rem";
+        list.append(term,amount);
+      }
+      output.replaceChildren(list);
+      output.focus();
+    });
+  }
+})();
+
+</script>
 <footer class="footer"><div class="wrap footer-inner"><span>Leo Flores · @leofinanciero</span><div class="links"><a href="./#contacto">Contacto</a><a href="https://www.linkedin.com/in/leovigildofc/">LinkedIn</a><a href="https://x.com/leofinanciero">X</a></div></div></footer>
 </body>
 </html>
