@@ -19,6 +19,17 @@
   .sim-table thead, .sim-table tfoot { background: var(--band); font-weight: 700; }
   .sim-table tbody tr:hover { background: var(--surface); }
   .sim-notes { max-width: 78ch; color: var(--muted); }
+.sim-form fieldset {border:1px solid var(--line); border-radius:16px; padding:1.2rem; margin:1.6rem 0; min-width:0}
+.sim-form legend {font-weight:750; padding:0 .5rem}
+.sim-form output {display:block; margin:.8rem 0 0; font-weight:650}
+.sim-form progress {width:100%; accent-color:#008574}
+.sim-form input, .sim-form select {min-width:0; width:100%; font-size:1rem}
+#allocation td:first-child {min-width:15rem}
+#allocation-result {white-space:pre-line;line-height:1.75}
+summary {cursor:pointer;font-weight:700;padding:1rem 0}
+.directory {columns:2;line-height:1.65; font-size:.93rem}
+.directory li {break-inside:avoid;margin-bottom:.5rem}
+@media(max-width:650px){.directory{columns:1}.sim-form fieldset{padding:.8rem}.sim-form .fields{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -33,7 +44,7 @@
   <section class="hero-band"><div class="wrap hero"><div>
     <p class="eyebrow">Inversiones</p>
     <h1>Simulador de portafolio</h1>
-    <p class="lede">Explora una distribución ilustrativa por fondo según el plazo, la liquidez que necesitas y las pérdidas que puedes asumir.</p>
+    <p class="lede">Explora una distribución ilustrativa por fondo según el plazo, la liquidez que necesitas y tus preferencias de mercado y riesgo.</p>
   </div></div></section>
   <section class="wrap section" aria-label="Cuestionario de perfil">
     <form class="sim-form" id="sim-form" method="post">
@@ -41,25 +52,23 @@
       <div class="fields">
         <label>Nombre <input name="name" required maxlength="100" autocomplete="given-name"></label>
         <label>Importe en MXN <input name="amount" type="number" inputmode="decimal" min="0.01" max="1000000000" step="0.01" required></label>
-        <label>¿Cuándo necesitarás el dinero?
-          <select name="term" required><option value="">Selecciona</option><option value="0">En menos de un año</option><option value="1">Entre uno y tres años</option><option value="2">Entre tres y cinco años</option><option value="3">En cinco años o más</option></select>
+      </div>
+      <p>Distribuye el 100% en cada bloque. Puedes modificar los valores de ejemplo y usar hasta dos decimales.</p>
+      <div id="groups"></div>
+      <div class="fields">
+        <label>¿Quieres incluir fondos en dólares?
+          <select name="usd" required><option value="">Selecciona</option><option value="1">Sí</option><option value="0">No</option></select>
         </label>
-        <label>¿Qué parte podrías necesitar de imprevisto?
-          <select name="liquidity" required><option value="">Selecciona</option><option value="0">La mayor parte</option><option value="1">Una parte</option><option value="2">Poco o nada</option></select>
-        </label>
-        <label>¿Qué caída temporal podrías asumir sin afectar tus planes?
-          <select name="loss" required><option value="">Selecciona</option><option value="0">Menos de 5%</option><option value="1">Entre 5% y 10%</option><option value="2">Entre 10% y 20%</option><option value="3">Más de 20%</option></select>
-        </label>
-        <label>¿Qué harías ante una caída de 15%?
-          <select name="reaction" required><option value="">Selecciona</option><option value="0">Vendería para limitar la pérdida</option><option value="1">Revisaría el plan antes de decidir</option><option value="2">Mantendría el plan si mi objetivo sigue vigente</option></select>
-        </label>
-        <label>¿Cuál es tu objetivo principal?
-          <select name="goal" required><option value="">Selecciona</option><option value="0">Preservar el capital</option><option value="1">Equilibrar estabilidad y crecimiento</option><option value="2">Buscar crecimiento a largo plazo</option></select>
-        </label>
-        <label>¿Qué experiencia tienes?
-          <select name="experience" required><option value="">Selecciona</option><option value="0">Solo ahorro bancario o ninguna</option><option value="1">Instrumentos de deuda o fondos</option><option value="2">Fondos de acciones o ETF</option></select>
+        <label>¿Cuál es tu aversión al riesgo?
+          <select name="risk" required><option value="">Selecciona</option><option value="0">Alta · prefiero estabilidad</option><option value="1">Mediana · acepto fluctuaciones</option><option value="2">Baja · tolero pérdidas mayores</option></select>
         </label>
       </div>
+      <p class="sim-notes">El mercado americano corresponde a EE. UU. Global agrupa estrategias internacionales diversificadas. Elegir «No» excluye fondos especializados en dólares, aunque otros fondos pueden tener riesgo cambiario.</p>
+      <details><summary>Cómo se eligen los fondos</summary>
+      <p>Primero se reserva el dinero para emergencias y liquidez en deuda de corto plazo. Los fondos no son efectivo inmediato. Conserva por separado lo que puedas necesitar fuera de horarios hábiles.</p>
+      <p>La aversión alta, mediana o baja limita la renta variable al 10%, 40% o 80% respectivamente del tramo a 3–5 años y al 20%, 65% o 100% del tramo largo. Se asignan acciones primero al largo plazo. Si solicitas dólares se busca hasta 5%, 10% o 20% del total en deuda en USD con cargo a la deuda de mediano y largo plazo.</p>
+      <p>Después se acercan los porcentajes por mercado al objetivo del portafolio completo, según la estrategia principal de cada fondo. No representan las posiciones internas exactas. La deuda en dólares se clasifica como global por sus emisores nacionales y extranjeros. La clasificación económica puede diferir de la categoría legal del fondo.</p>
+      <p>Estos límites son criterios ilustrativos de Leo Flores para personas físicas residentes en México. No son reglas de GBM ni una optimización de rendimientos. Revisa la cartera y los plazos con tu asesor antes de invertir.</p></details>
       <p class="form-note">Tu nombre, importe y respuestas se usan en esta pestaña. No se guardan ni se envían.</p>
       <button class="button" type="submit" disabled>Simular portafolio</button>
       <noscript><p>Activa JavaScript para usar el cuestionario.</p></noscript>
@@ -70,11 +79,63 @@
     <p id="profile-result"></p>
     <p id="allocation-result"></p>
     <div class="sim-table" tabindex="0" role="region" aria-label="Distribución por instrumento">
-      <table><thead><tr><th scope="col">Fondo o ETF</th><th scope="col">Asignación</th><th scope="col">Importe objetivo</th><th scope="col">L12M</th><th scope="col">TRE 5 años</th></tr></thead><tbody id="allocation"></tbody><tfoot><tr><th scope="row">Total</th><td>100%</td><td id="total"></td><td colspan="2"></td></tr></tfoot></table>
+      <table><thead><tr><th scope="col">Fondo y destino</th><th scope="col">Asignación</th><th scope="col">Importe objetivo</th><th scope="col">L12M</th><th scope="col">TRE 5 años</th></tr></thead><tbody id="allocation"></tbody><tfoot><tr><th scope="row">Total</th><td>100%</td><td id="total"></td><td colspan="2"></td></tr></tfoot></table>
     </div>
     <p class="sim-notes">Los importes son objetivos en MXN. La ejecución depende de series elegibles, mínimos, disponibilidad, precio y tamaño de lote. Este ejercicio no sustituye el perfilamiento formal ni una recomendación personalizada.</p>
   </section>
   <section class="wrap section" id="rendimientos">
+    <details><summary>Directorio GBM · 51 fichas y criterios de selección</summary><p>Corte del 28 de diciembre de 2026. Se revisaron los apartados de deuda y renta variable de GBM. La simulación usa una selección de 13 estrategias con ficha y serie de referencia, sin fondos de terceros ni ETF directos. Los instrumentos restantes se muestran para consulta.</p><ul class="directory"><li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMF2.pdf">GBMF2</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMF3.pdf">GBMF3</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMM3.pdf">GBMM3</a> · Serie de referencia para personas morales exentas</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMRETO.pdf">GBMRETO</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPAT.pdf">GBMPAT</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGUB.pdf">GBMGUB</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGUBL.pdf">GBMGUBL</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_MPAGORF.pdf">MPAGORF</a> · Estrategia alternativa fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMAAA.pdf">GBMAAA</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMAGR.pdf">GBMAGR</a> · Estrategia alternativa fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDINT.pdf">GBMDINT</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCRE.pdf">GBMCRE</a> · Estrategia alternativa fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDIV2.pdf">GBMDIV2</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDOL.pdf">GBMDOL</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMNEAR.pdf">GBMNEAR</a> · Estrategia alternativa fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMINT.pdf">GBMINT</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCASH.pdf">GBMCASH</a> · Alternativa en USD fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMMOD.pdf">GBMMOD</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GMPMAS.pdf">GMP+</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMTRV.pdf">GBMTRV</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMUSD.pdf">GBMUSD</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMV1.pdf">GBMV1</a> · Mínimo o acceso sujeto a validación</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMV2.pdf">GBMV2</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_NUMC.pdf">NUMC</a> · Mínimo o acceso sujeto a validación</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMALFA.pdf">GBMALFA</a> · Elegible en el modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMNES.pdf">GBMNES 12 de Enero de 2027</a> · Documento con fecha posterior al corte</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_HEYG.pdf">HEYG</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM102.pdf">GBM102</a> · Mínimo o acceso sujeto a validación</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM103.pdf">GBM103</a> · Mínimo o acceso sujeto a validación</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM104.pdf">GBM104</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM105.pdf">GBM105</a> · Mínimo o acceso sujeto a validación</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM106.pdf">GBM106</a> · Mínimo o acceso sujeto a validación</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM110.pdf">GBM110</a> · Estrategia alternativa fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM113.pdf">GBM113</a> · Estrategia alternativa fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM114.pdf">GBM114</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM116.pdf">GBM116</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM117.pdf">GBM117</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_FMSKIN.pdf">FMSKIN</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GWPYSR.pdf">GWPYSR</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM120.pdf">GBM120</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM121.pdf">GBM121</a> · Estrategia alternativa fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GMP.pdf">GMP</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_REGIOC.pdf">REGIOC</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPBOL.pdf">GBMPBOL</a> · Estrategia alternativa fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPCON.pdf">GBMPCON</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPDEU.pdf">GBMPDEU</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_REGIOB.pdf">REGIOB</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGLB.pdf">GBMGLB</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM112.pdf">GBM112</a> · Estrategia alternativa fuera de la selección del modelo</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_SAURORT.pdf">SAURORT</a> · Mínimo o acceso sujeto a validación</li>
+<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_DYNVAL.pdf">DYNVAL</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
+</ul></details>
     <h2>Rendimientos por instrumento</h2>
     <p class="sim-notes"><strong>L12M</strong> es el rendimiento publicado de los últimos 12 meses. <strong>TRE 5 años</strong> es el rendimiento acumulado. Para los ETF se convierte el 5 años anualizado publicado por Vanguard a acumulado. Cuando no se verificó un dato histórico a cinco años, se muestra <strong>L12M × 5</strong> como referencia lineal, sin capitalización ni carácter de pronóstico. N/D indica que falta un L12M verificable para esa serie.</p>
     <p class="sim-notes">Para fondos GBM se usa el rendimiento neto del DICI. Los ETF se muestran a valor liquidativo en USD; su rendimiento en MXN cambia con el tipo de cambio. Los rendimientos pasados no garantizan resultados futuros.</p>
@@ -397,21 +458,6 @@ const funds = [
     "note": ""
   }
 ];
-const portfolios = [
-  { name: "Liquidez", weights: { GBMGUBL: 100 } },
-  { name: "Conservador", weights: { GBMGUBL: 70, GBMF2: 30 } },
-  { name: "Moderado", weights: { GBMGUBL: 10, GBMF3: 20, GBMGUB: 30, GBMTRV: 20, GBMINT: 15, VT: 3, VGT: 2 } },
-  { name: "Crecimiento", weights: { GBMGUBL: 10, GBMF3: 10, GBMGUB: 10, GBMTRV: 40, GBMINT: 10, VT: 15, GBMALFA: 5 } },
-];
-
-function profileIndex({ term, liquidity, loss, reaction, goal, experience }) {
-  if (term === 0 || liquidity === 0 || loss === 0) return 0;
-  if (term === 1 || loss === 1 || reaction === 0 || goal === 0) return 1;
-  if (term === 3 && liquidity === 2 && loss === 3 && reaction === 2 &&
-      goal === 2 && experience === 2) return 3;
-  return 2;
-}
-
 const percent = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 3 });
 const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const formatReturn = value => value === null ? "N/D" : percent.format(value) + "%";
@@ -458,51 +504,148 @@ for (const fund of funds) {
 }
 
 // Repartir los centavos restantes por el mayor residuo mantiene exacto el total.
-function allocate(cents, weights) {
-  const positions = Object.entries(weights).map(([code, weight]) => {
-    const numerator = cents * weight;
-    return { code, weight, cents: Math.floor(numerator / 100), remainder: numerator % 100 };
-  });
-  const missing = cents - positions.reduce((sum, position) => sum + position.cents, 0);
-  [...positions].sort((a, b) => b.remainder - a.remainder).slice(0, missing)
-    .forEach(position => { position.cents += 1; });
-  return positions;
+function price(rows, cents) {
+  let left = cents;
+  for (const row of rows) {
+    const n = cents * row.bp;
+    row.cents = Math.floor(n / 10000);
+    row.rest = n % 10000;
+    left -= row.cents;
+  }
+  [...rows].sort((a,b)=>b.rest-a.rest).slice(0,left).forEach(r=>r.cents++);
 }
 
-const form = document.querySelector("#sim-form");
-const output = document.querySelector("#resultado");
-form.elements.name.addEventListener("input", () => form.elements.name.setCustomValidity(""));
-form.addEventListener("input", () => { output.hidden = true; });
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  const values = new FormData(form);
-  const name = String(values.get("name")).trim();
-  form.elements.name.setCustomValidity(name ? "" : "Escribe tu nombre.");
-  if (!form.reportValidity()) return;
-  const answers = Object.fromEntries(["term", "liquidity", "loss", "reaction", "goal", "experience"]
-    .map(key => [key, Number(values.get(key))]));
-  const cents = Math.round(Number(values.get("amount")) * 100);
-  const model = portfolios[profileIndex(answers)];
-  const positions = allocate(cents, model.weights);
-  const body = document.querySelector("#allocation");
-  body.replaceChildren();
-  let debt = 0;
-  for (const position of positions) {
-    const fund = funds.find(item => item.code === position.code);
-    if (fund.group === "Renta Fija") debt += position.weight;
-    const row = body.insertRow();
-    instrument(row, fund);
-    cell(row, position.weight + "%");
-    cell(row, money.format(position.cents / 100));
-    yieldCells(row, fund);
+const terms = ["Fondo de emergencia","Recursos líquidos","Mediano plazo · 3 a 5 años","Largo plazo · más de 5 años"];
+const markets = ["México","EE. UU.","Europa","Asia","Global"];
+const groups = [
+  ["01 · Destino del dinero",terms,[10,10,30,50]],
+  ["02 · Tipo de inversión",["Renta fija","Renta variable"],[60,40]],
+  ["03 · Mercados del portafolio",markets,[50,25,0,0,25]]
+];
+const reasons = {
+  GBMGUBL:"Deuda gubernamental en pesos · 1 mes · liquidación el día de ejecución",
+  GBMF2:"Deuda de corto plazo · 1 mes · liquidación el día de ejecución",
+  GBMGUB:"Deuda gubernamental · 3 meses",
+  GBMF3:"Deuda de mediano plazo · desde 6 meses",
+  GBMPAT:"Deuda de mediano y largo plazo · 1 a 3 años",
+  GBMDINT:"Deuda internacional · más de 6 meses",
+  GBMDOL:"Instrumentos en USD · 3 meses",
+  GBMUSD:"Deuda en USD · 6 meses",
+  GBMINT:"Acciones y ETF del mercado americano · más de 1 año",
+  GBMAAA:"Innovación en EE. UU. · más de 1 año",
+  GBMALFA:"Selección activa de acciones mexicanas y SIC · 1 a 3 años",
+  GBMMOD:"Acciones nacionales · más de 1 año",
+  GBMTRV:"Índices internacionales · más de 1 año"
+};
+const pct = bp => percent.format(bp/100)+"%";
+
+// Un punto base equivale a 0.01%. El plazo y el riesgo prevalecen sobre la región.
+function propose([time,[fixed,equity],target], risk, usd) {
+  const rows=[], actual=markets.map(()=>0);
+  const stock=[0,0,0,Math.min(equity,Math.floor(time[3]*[.2,.65,1][risk]))];
+  stock[2]=Math.min(equity-stock[3],Math.floor(time[2]*[10,40,80][risk]/100));
+  const rv=stock[2]+stock[3];
+  let dollar=usd?Math.min(time[2]+time[3]-rv,[500,1000,2000][risk]):0;
+  const dollars=dollar;
+  function add(term,code,bp,region=0) {
+    if (!bp) return;
+    rows.push({term,code,bp,region});
+    actual[region]+=bp;
   }
-  document.querySelector("#profile-result").textContent = name + " · Perfil ilustrativo: " + model.name;
-  document.querySelector("#allocation-result").textContent = debt + "% renta fija · " + (100 - debt) + "% renta variable";
-  document.querySelector("#total").textContent = money.format(cents / 100);
-  output.hidden = false;
+  add(0,"GBMGUBL",time[0]);
+  add(1,risk?"GBMF2":"GBMGUBL",time[1]);
+  // Reservar exposición estadounidense para acciones y global para deuda y acciones.
+  const us=Math.min(rv,target[1]);
+  let mexico=Math.min(Math.max(0,target[0]-actual[0]),10000-actual[0]-dollar-us);
+  for(const t of [2,3]){
+    let debt=time[t]-stock[t];
+    const fx=Math.min(debt,dollar);
+    add(t,t===2?"GBMDOL":"GBMUSD",fx,4);
+    dollar-=fx;
+    debt-=fx;
+    const local=Math.min(debt,mexico);
+    add(t,!risk?"GBMGUB":t===2?"GBMF3":"GBMPAT",local);
+    mexico-=local;
+    add(t,"GBMDINT",debt-local,4);
+  }
+  let america=us;
+  for(const t of [3,2]){
+    const usa=Math.min(stock[t],america);
+    const innovation=t===3 && risk===2?Math.floor(usa/5):0;
+    add(t,"GBMINT",usa-innovation,1);
+    add(t,"GBMAAA",innovation,1);
+    america-=usa;
+    const local=Math.min(stock[t]-usa,mexico);
+    add(t,risk===2?"GBMALFA":"GBMMOD",local);
+    mexico-=local;
+    add(t,"GBMTRV",stock[t]-usa-local,4);
+  }
+  const notes=[
+    "Renta fija "+pct(10000-rv)+" · Renta variable "+pct(rv)+" · Fondos en dólares "+pct(dollars),
+    "Mercados (propuesta / objetivo)",
+    markets.map((m,i)=>m+" "+pct(actual[i])+" / "+pct(target[i])).join("  ·  ")
+  ];
+  if(rv<equity) notes.push("Se trasladó "+pct(equity-rv)+" de acciones a deuda por los límites de plazo y aversión al riesgo.");
+  if(usd&&!dollars) notes.push("Sin deuda disponible a mediano o largo plazo para el fondo en dólares.");
+  if(target[2]+target[3]) notes.push("No se verificó un fondo exclusivo de Europa o Asia. Se usa la estrategia global como alternativa, sin asegurar esos pesos regionales.");
+  if(actual.some((v,i)=>v!==target[i])) notes.push("La mezcla regional difiere del objetivo. Se priorizaron la liquidez, el tipo de activo y la preferencia de dólares. Solo se asignan acciones a EE. UU. como mercado específico.");
+  if(time[0]+time[1]) notes.push("La porción de corto plazo supone al menos un mes y operaciones en días hábiles dentro del horario del fondo.");
+  return {rows:rows.sort((a,b)=>a.term-b.term),notes};
+}
+
+const form=document.querySelector("#sim-form");
+const output=document.querySelector("#resultado");
+document.querySelector("#groups").innerHTML=groups.map(([title,labels,defaults],i)=>
+  `<fieldset><legend>${title}</legend><div class="fields">${labels.map((label,j)=>
+    `<label>${label} (%)<input type="number" required min="0" max="100" step=".01" inputmode="decimal" name="g${i}_${j}" value="${defaults[j]}"></label>`).join("")}</div>
+    <output aria-live="polite"></output><progress max="100" aria-label="${title}"></progress></fieldset>`).join("");
+
+function readGroups(){
+  return [...form.querySelectorAll("fieldset")].map(block=>{
+    const inputs=[...block.querySelectorAll("input")];
+    const values=inputs.map(input=>Math.round(input.valueAsNumber*100)||0);
+    const sum=values.reduce((a,b)=>a+b,0);
+    const warning=sum===10000?"":(sum<10000?"Falta ":"Sobra ")+pct(Math.abs(10000-sum));
+    block.querySelector("output").textContent="Total "+pct(sum)+" · "+(warning||"Completo");
+    block.querySelector("progress").value=sum/100;
+    inputs[0].setCustomValidity(warning);
+    return values;
+  });
+}
+form.addEventListener("input",()=>{
+  output.hidden=true;
+  form.elements.name.setCustomValidity("");
+  readGroups();
+});
+readGroups();
+form.addEventListener("submit",event=>{
+  event.preventDefault();
+  const values=new FormData(form);
+  const name=values.get("name").trim();
+  form.elements.name.setCustomValidity(name?"":"Escribe tu nombre.");
+  const answers=readGroups();
+  if(!form.reportValidity())return;
+  const risk=Number(values.get("risk"));
+  const cents=Math.round(Number(values.get("amount"))*100);
+  const {rows,notes}=propose(answers,risk,values.get("usd")==="1");
+  price(rows,cents);
+  const body=document.querySelector("#allocation");
+  body.replaceChildren();
+  for(const position of rows){
+    const fund=funds.find(f=>f.code===position.code);
+    const row=body.insertRow();
+    instrument(row,fund);
+    row.querySelector("small").textContent=fund.series+" · "+terms[position.term]+" · "+reasons[fund.code];
+    cell(row,pct(position.bp));
+    cell(row,money.format(position.cents/100));
+    yieldCells(row,fund);
+  }
+  document.querySelector("#profile-result").textContent=name+" · Aversión al riesgo "+["alta","mediana","baja"][risk];
+  document.querySelector("#allocation-result").textContent=notes.join("\n");
+  document.querySelector("#total").textContent=money.format(cents/100);
+  output.hidden=false;
   output.focus();
 });
-form.querySelector("button").disabled = false;
-</script>
-</body>
-</html>
+form.querySelector("button").disabled=false;
+
+</script></body></html>
