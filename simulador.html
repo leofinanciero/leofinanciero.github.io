@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de inversiones | Leo Flores</title>
-<meta name="description" content="Compara asignaciones ilustrativas por perfil y consulta los rendimientos de fondos GBM y ETF.">
+<meta name="description" content="Compara asignaciones ilustrativas por perfil y consulta los rendimientos de fondos GBM.">
 <link rel="stylesheet" href="style.css">
 <style>
   .sim-form { max-width: 54rem; margin-inline: auto; }
@@ -30,6 +30,18 @@ summary {cursor:pointer;font-weight:700;padding:1rem 0}
 .directory {columns:2;line-height:1.65; font-size:.93rem}
 .directory li {break-inside:avoid;margin-bottom:.5rem}
 @media(max-width:650px){.directory{columns:1}.sim-form fieldset{padding:.8rem}.sim-form .fields{grid-template-columns:1fr}}
+#allocation input {width:8.5em;max-width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);padding:.35rem}
+@media screen {.print-value{display:none}}
+@media print {
+ body {background:white!important;color:black!important;font-size:10pt}
+ body > :not(main), main > :not(#resultado), .editor, #allocation input {display:none!important}
+ #resultado {display:block!important;width:100%;padding:0;margin:0;color:black!important}
+ .sim-table {overflow:visible} .sim-table table {table-layout:fixed;font-size:9pt}
+ .sim-table td,.sim-table th {white-space:normal!important;padding:.35rem;overflow-wrap:anywhere}
+ .sim-table th:first-child {width:43%} tr,li {break-inside:avoid}
+ .sim-table small,.sim-notes,a {color:inherit!important}
+ thead {display:table-header-group} tfoot{display:table-row-group}
+}
 </style>
 </head>
 <body>
@@ -64,11 +76,7 @@ summary {cursor:pointer;font-weight:700;padding:1rem 0}
         </label>
       </div>
       <p class="sim-notes">El mercado americano corresponde a EE. UU. Global agrupa estrategias internacionales diversificadas. Elegir «No» excluye fondos especializados en dólares, aunque otros fondos pueden tener riesgo cambiario.</p>
-      <details><summary>Cómo se eligen los fondos</summary>
-      <p>Primero se reserva el dinero para emergencias y liquidez en deuda de corto plazo. Los fondos no son efectivo inmediato. Conserva por separado lo que puedas necesitar fuera de horarios hábiles.</p>
-      <p>La aversión alta, mediana o baja limita la renta variable al 10%, 40% o 80% respectivamente del tramo a 3–5 años y al 20%, 65% o 100% del tramo largo. Se asignan acciones primero al largo plazo. Si solicitas dólares se busca hasta 5%, 10% o 20% del total en deuda en USD con cargo a la deuda de mediano y largo plazo.</p>
-      <p>Después se acercan los porcentajes por mercado al objetivo del portafolio completo, según la estrategia principal de cada fondo. No representan las posiciones internas exactas. La deuda en dólares se clasifica como global por sus emisores nacionales y extranjeros. La clasificación económica puede diferir de la categoría legal del fondo.</p>
-      <p>Estos límites son criterios ilustrativos de Leo Flores para personas físicas residentes en México. No son reglas de GBM ni una optimización de rendimientos. Revisa la cartera y los plazos con tu asesor antes de invertir.</p></details>
+      <details><summary>Cómo se eligen los fondos</summary><p>La simulación respeta la mezcla elegida. El plazo, el riesgo y los mercados ordenan los fondos elegibles por tipo de activo. Se reserva deuda de corto plazo para emergencias y liquidez.</p></details>
       <p class="form-note">Tu nombre, importe y respuestas se usan en esta pestaña. No se guardan ni se envían.</p>
       <button class="button" type="submit" disabled>Simular portafolio</button>
       <noscript><p>Activa JavaScript para usar el cuestionario.</p></noscript>
@@ -79,73 +87,39 @@ summary {cursor:pointer;font-weight:700;padding:1rem 0}
     <p id="profile-result"></p>
     <p id="allocation-result"></p>
     <div class="sim-table" tabindex="0" role="region" aria-label="Distribución por instrumento">
-      <table><thead><tr><th scope="col">Fondo y destino</th><th scope="col">Asignación</th><th scope="col">Importe objetivo</th><th scope="col">L12M</th><th scope="col">TRE 5 años</th></tr></thead><tbody id="allocation"></tbody><tfoot><tr><th scope="row">Total</th><td>100%</td><td id="total"></td><td colspan="2"></td></tr></tfoot></table>
+      <table><thead><tr><th scope="col">Fondo y destino</th><th scope="col">Asignación</th><th scope="col">Importe objetivo</th><th scope="col">L12M</th><th scope="col">TRE 5 años</th><th class="editor">Editar</th></tr></thead><tbody id="allocation"></tbody><tfoot><tr><th scope="row">Total</th><td id="total-pct"></td><td id="total"></td><td colspan="3"></td></tr></tfoot></table>
     </div>
+    <div class="editor fields"><label>Agregar un fondo <select id="add-fund"></select></label><button type="button" class="button" id="add">Agregar</button><button type="button" class="button" id="print">Imprimir o guardar PDF</button></div>
+    <p class="editor" id="validation" role="status"></p>
     <p class="sim-notes">Los importes son objetivos en MXN. La ejecución depende de series elegibles, mínimos, disponibilidad, precio y tamaño de lote. Este ejercicio no sustituye el perfilamiento formal ni una recomendación personalizada.</p>
-  </section>
+  <h3>Notas de la propuesta</h3>
+<ol class="sim-notes">
+<li>Los rendimientos se reflejan en el valor de las participaciones conforme a la valuación y política de cada fondo. Algunos fondos acumulan intereses.</li>
+<li>La proyección se hace con rendimientos históricos de los fondos.</li>
+<li>Rendimientos pasados no garantizan rendimientos futuros, pero también los rendimientos futuros podrían ser mejores que los históricos.</li>
+<li>Los índices bursátiles que se encuentren en máximos podrían ajustarse en los siguientes meses.</li>
+<li id="mix-note">La estrategia sugerida reparte los porcentajes elegidos en el cuestionario.</li>
+<li>Se deben considerar los plazos de operación y liquidación al comprar y vender para evitar falta de liquidez.</li>
+<li>El portafolio se vigila y se rebalancea cada 3 meses luego de los reportes financieros trimestrales corporativos, cuando se contrata ese seguimiento.</li>
+<li>La incorporación gradual de acciones en directo después del primer mes puede evaluarse por separado con el asesor.</li>
+<li>Esta es una sugerencia ilustrativa de portafolio de inversión. Vender activos con minusvalía provoca pérdidas de capital.</li>
+<li>Consulta el plazo de permanencia, las comisiones y el tratamiento fiscal de cada fondo y contrato, incluso si vendes con minusvalía.</li>
+<li>Consulta las retenciones de ISR y las comisiones aplicables en el estado de cuenta correspondiente.</li>
+<li>La asesoría patrimonial de Leo Flores no tiene honorarios directos para el inversionista. GBM paga comisiones al asesor por este servicio.</li>
+</ol><p class="sim-notes">Esta simulación es ilustrativa y no constituye una recomendación de inversión ni sustituye el perfilamiento y la asesoría previstos en el marco aplicable a los servicios de inversión. Consulta la guía de la AMIB.</p>
+</section>
   <section class="wrap section" id="rendimientos">
-    <details><summary>Directorio GBM · 51 fichas y criterios de selección</summary><p>Corte del 28 de diciembre de 2026. Se revisaron los apartados de deuda y renta variable de GBM. La simulación usa una selección de 13 estrategias con ficha y serie de referencia, sin fondos de terceros ni ETF directos. Los instrumentos restantes se muestran para consulta.</p><ul class="directory"><li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMF2.pdf">GBMF2</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMF3.pdf">GBMF3</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMM3.pdf">GBMM3</a> · Serie de referencia para personas morales exentas</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMRETO.pdf">GBMRETO</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPAT.pdf">GBMPAT</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGUB.pdf">GBMGUB</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGUBL.pdf">GBMGUBL</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_MPAGORF.pdf">MPAGORF</a> · Estrategia alternativa fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMAAA.pdf">GBMAAA</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMAGR.pdf">GBMAGR</a> · Estrategia alternativa fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDINT.pdf">GBMDINT</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCRE.pdf">GBMCRE</a> · Estrategia alternativa fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDIV2.pdf">GBMDIV2</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDOL.pdf">GBMDOL</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMNEAR.pdf">GBMNEAR</a> · Estrategia alternativa fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMINT.pdf">GBMINT</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCASH.pdf">GBMCASH</a> · Alternativa en USD fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMMOD.pdf">GBMMOD</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GMPMAS.pdf">GMP+</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMTRV.pdf">GBMTRV</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMUSD.pdf">GBMUSD</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMV1.pdf">GBMV1</a> · Mínimo o acceso sujeto a validación</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMV2.pdf">GBMV2</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_NUMC.pdf">NUMC</a> · Mínimo o acceso sujeto a validación</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMALFA.pdf">GBMALFA</a> · Elegible en el modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMNES.pdf">GBMNES 12 de Enero de 2027</a> · Documento con fecha posterior al corte</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_HEYG.pdf">HEYG</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM102.pdf">GBM102</a> · Mínimo o acceso sujeto a validación</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM103.pdf">GBM103</a> · Mínimo o acceso sujeto a validación</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM104.pdf">GBM104</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM105.pdf">GBM105</a> · Mínimo o acceso sujeto a validación</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM106.pdf">GBM106</a> · Mínimo o acceso sujeto a validación</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM110.pdf">GBM110</a> · Estrategia alternativa fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM113.pdf">GBM113</a> · Estrategia alternativa fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM114.pdf">GBM114</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM116.pdf">GBM116</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM117.pdf">GBM117</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_FMSKIN.pdf">FMSKIN</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GWPYSR.pdf">GWPYSR</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM120.pdf">GBM120</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM121.pdf">GBM121</a> · Estrategia alternativa fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GMP.pdf">GMP</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_REGIOC.pdf">REGIOC</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPBOL.pdf">GBMPBOL</a> · Estrategia alternativa fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPCON.pdf">GBMPCON</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPDEU.pdf">GBMPDEU</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_REGIOB.pdf">REGIOB</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGLB.pdf">GBMGLB</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM112.pdf">GBM112</a> · Estrategia alternativa fuera de la selección del modelo</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_SAURORT.pdf">SAURORT</a> · Mínimo o acceso sujeto a validación</li>
-<li><a href="https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_DYNVAL.pdf">DYNVAL</a> · Estrategia mixta, discrecional o sin exposición específica validada</li>
-</ul></details>
+    <p>Universo de fondos GBM con series identificadas para personas físicas. Confirma disponibilidad y condiciones de acceso con la distribuidora. Las estrategias mixtas aparecen en el catálogo para consulta porque su composición puede variar y no permite garantizar la mezcla solicitada.</p>
     <h2>Rendimientos por instrumento</h2>
-    <p class="sim-notes"><strong>L12M</strong> es el rendimiento publicado de los últimos 12 meses. <strong>TRE 5 años</strong> es el rendimiento acumulado. Para los ETF se convierte el 5 años anualizado publicado por Vanguard a acumulado. Cuando no se verificó un dato histórico a cinco años, se muestra <strong>L12M × 5</strong> como referencia lineal, sin capitalización ni carácter de pronóstico. N/D indica que falta un L12M verificable para esa serie.</p>
-    <p class="sim-notes">Para fondos GBM se usa el rendimiento neto del DICI. Los ETF se muestran a valor liquidativo en USD; su rendimiento en MXN cambia con el tipo de cambio. Los rendimientos pasados no garantizan resultados futuros.</p>
+    <p class="sim-notes"><strong>L12M</strong> es el rendimiento publicado de los últimos 12 meses. <strong>TRE 5 años</strong> es el rendimiento acumulado. Cuando no se verificó un dato histórico a cinco años, se muestra <strong>L12M × 5</strong> como referencia lineal, sin capitalización ni carácter de pronóstico. N/D indica que falta un L12M verificable para esa serie.</p>
+    <p class="sim-notes">Para fondos GBM se usa el rendimiento neto del DICI. Los rendimientos pasados no garantizan resultados futuros.</p>
     <div class="links"><a href="https://gbm.com/soluciones-de-inversion/fondos/">Catálogo de fondos GBM</a><a href="https://www.gbmfondos.com.mx/informacion-para-inversionistas">Información para inversionistas · GBM Fondos</a></div>
     <div class="sim-table" tabindex="0" role="region" aria-label="Historial de rendimientos">
       <table><thead><tr><th scope="col">Instrumento y ficha</th><th scope="col">Serie</th><th scope="col">L12M</th><th scope="col">TRE 5 años</th><th scope="col">Referencia de ficha</th></tr></thead><tbody id="funds"></tbody></table>
     </div>
   </section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><span>Leo Flores · @leofinanciero</span><a href="./#contacto">Contacto</a></div></footer>
+<footer class="footer"><p class="wrap">Esta simulación es ilustrativa y no constituye una recomendación de inversión ni sustituye el perfilamiento y la asesoría previstos en el marco aplicable a los servicios de inversión. Consulta la guía de la AMIB. <a href="https://www.amib.com.mx/images/ElABC.pdf">Guía AMIB</a></p><div class="wrap footer-inner"><span>Leo Flores · @leofinanciero</span><a href="./#contacto">Contacto</a></div></footer>
 <script>
 try {
   document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
@@ -158,88 +132,23 @@ try {
 <script>
 const funds = [
   {
-    "code": "GBMAAA",
-    "name": "Global Innovation Fund",
-    "series": "BO",
-    "l12": 6.316,
+    "code": "GBMGUBL",
+    "name": "Deuda Guber Corto Plazo",
+    "series": "BF",
+    "l12": 4.858,
     "annual5": null,
     "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMAAA.pdf",
-    "etf": false,
-    "group": "Renta Variable",
-    "note": ""
-  },
-  {
-    "code": "GBMALFA",
-    "name": "Renta Variable Mexicana Eficiente",
-    "series": "BO",
-    "l12": 26.954,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMALFA.pdf",
-    "etf": false,
-    "group": "Renta Variable",
-    "note": ""
-  },
-  {
-    "code": "GBMCASH",
-    "name": "Liquidez en Dólares",
-    "series": "BO",
-    "l12": 7.495,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCASH.pdf",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGUBL.pdf",
     "etf": false,
     "group": "Renta Fija",
-    "note": ""
-  },
-  {
-    "code": "GBMCRE",
-    "name": "México Small & Mid Caps",
-    "series": "BO",
-    "l12": 6.401,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCRE.pdf",
-    "etf": false,
-    "group": "Renta Variable",
-    "note": ""
-  },
-  {
-    "code": "GBMDINT",
-    "name": "Deuda Internacional en Pesos",
-    "series": "BO",
-    "l12": 5.519,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDINT.pdf",
-    "etf": false,
-    "group": "Renta Fija",
-    "note": ""
-  },
-  {
-    "code": "GBMDIV2",
-    "name": "Deuda Corporativa Alto Rend.",
-    "series": "BO",
-    "l12": 4.373,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDIV2.pdf",
-    "etf": false,
-    "group": "Renta Fija",
-    "note": ""
-  },
-  {
-    "code": "GBMDOL",
-    "name": "Dólares Corto Plazo",
-    "series": "BO",
-    "l12": 9.487,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDOL.pdf",
-    "etf": false,
-    "group": "Renta Fija",
-    "note": ""
+    "note": "",
+    "kind": "F",
+    "region": 0,
+    "months": 1,
+    "risk": 0,
+    "minimum": 0,
+    "strategy": "Deuda gubernamental con liquidación el día de ejecución",
+    "usd": false
   },
   {
     "code": "GBMF2",
@@ -251,31 +160,14 @@ const funds = [
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMF2.pdf",
     "etf": false,
     "group": "Renta Fija",
-    "note": ""
-  },
-  {
-    "code": "GBMF3",
-    "name": "Deuda Mediano Plazo",
-    "series": "BF",
-    "l12": 5.924,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMF3.pdf",
-    "etf": false,
-    "group": "Renta Fija",
-    "note": ""
-  },
-  {
-    "code": "GBMGMP+",
-    "name": "Multiactivo de Todo el Mundo",
-    "series": "BO",
-    "l12": null,
-    "annual5": null,
-    "cut": "Serie y periodo por confirmar",
-    "source": "https://gbm.com/soluciones-de-inversion/fondos/detalle/gmp-2/",
-    "etf": false,
-    "group": "Renta Variable",
-    "note": "Sin L12M verificable para la serie de la propuesta."
+    "note": "",
+    "kind": "F",
+    "region": 0,
+    "months": 1,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Deuda flotante con liquidación el día de ejecución",
+    "usd": false
   },
   {
     "code": "GBMGUB",
@@ -287,67 +179,33 @@ const funds = [
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGUB.pdf",
     "etf": false,
     "group": "Renta Fija",
-    "note": ""
+    "note": "",
+    "kind": "F",
+    "region": 0,
+    "months": 3,
+    "risk": 0,
+    "minimum": 0,
+    "strategy": "Deuda gubernamental de varias duraciones",
+    "usd": false
   },
   {
-    "code": "GBMGUBL",
-    "name": "Deuda Guber Corto Plazo",
-    "series": "BF",
-    "l12": 4.858,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGUBL.pdf",
-    "etf": false,
-    "group": "Renta Fija",
-    "note": ""
-  },
-  {
-    "code": "GBMINT",
-    "name": "US Growth Equities",
-    "series": "BO",
-    "l12": 2.39,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMINT.pdf",
-    "etf": false,
-    "group": "Renta Variable",
-    "note": ""
-  },
-  {
-    "code": "GBMM3",
+    "code": "GBMF3",
     "name": "Deuda Mediano Plazo",
-    "series": "BE",
-    "l12": 6.618,
+    "series": "BF",
+    "l12": 5.924,
     "annual5": null,
     "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMM3.pdf",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMF3.pdf",
     "etf": false,
     "group": "Renta Fija",
-    "note": "Serie institucional; excluida de las asignaciones."
-  },
-  {
-    "code": "GBMMOD",
-    "name": "México Top Picks",
-    "series": "BO",
-    "l12": null,
-    "annual5": null,
-    "cut": "Oct. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMMOD.pdf",
-    "etf": false,
-    "group": "Renta Variable",
-    "note": "La ficha BO indica N/D."
-  },
-  {
-    "code": "GBMNEAR",
-    "name": "Nearshoring Mexico",
-    "series": "BO",
-    "l12": 28.624,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMNEAR.pdf",
-    "etf": false,
-    "group": "Renta Variable",
-    "note": ""
+    "note": "",
+    "kind": "F",
+    "region": 0,
+    "months": 6,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Deuda de mediano plazo",
+    "usd": false
   },
   {
     "code": "GBMPAT",
@@ -359,19 +217,14 @@ const funds = [
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPAT.pdf",
     "etf": false,
     "group": "Renta Fija",
-    "note": ""
-  },
-  {
-    "code": "GBMPDEU",
-    "name": "Portafolio Optimizado de Deuda",
-    "series": "B",
-    "l12": 6.125,
-    "annual5": null,
-    "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPDEU.pdf",
-    "etf": false,
-    "group": "Renta Fija",
-    "note": ""
+    "note": "",
+    "kind": "F",
+    "region": 0,
+    "months": 12,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Deuda gubernamental y corporativa de mayor duración",
+    "usd": false
   },
   {
     "code": "GBMRETO",
@@ -383,19 +236,71 @@ const funds = [
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMRETO.pdf",
     "etf": false,
     "group": "Renta Fija",
-    "note": ""
+    "note": "",
+    "kind": "F",
+    "region": 0,
+    "months": 12,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Deuda táctica principalmente en pesos",
+    "usd": false
   },
   {
-    "code": "GBMTRV",
-    "name": "Global Core Equities",
+    "code": "GBMDINT",
+    "name": "Deuda Internacional en Pesos",
     "series": "BO",
-    "l12": 11.537,
+    "l12": 5.519,
     "annual5": null,
     "cut": "Nov. 2026",
-    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMTRV.pdf",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDINT.pdf",
     "etf": false,
-    "group": "Renta Variable",
-    "note": ""
+    "group": "Renta Fija",
+    "note": "",
+    "kind": "F",
+    "region": 2,
+    "months": 7,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Deuda internacional",
+    "usd": false
+  },
+  {
+    "code": "GBMDOL",
+    "name": "Dólares Corto Plazo",
+    "series": "BO",
+    "l12": 9.487,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDOL.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": "",
+    "kind": "F",
+    "region": 2,
+    "months": 3,
+    "risk": 0,
+    "minimum": 0,
+    "strategy": "Deuda en USD de corto plazo",
+    "usd": true
+  },
+  {
+    "code": "GBMCASH",
+    "name": "Liquidez en Dólares",
+    "series": "BO",
+    "l12": 7.495,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCASH.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": "",
+    "kind": "F",
+    "region": 2,
+    "months": 3,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Deuda diversificada en USD",
+    "usd": true
   },
   {
     "code": "GBMUSD",
@@ -407,55 +312,668 @@ const funds = [
     "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMUSD.pdf",
     "etf": false,
     "group": "Renta Fija",
-    "note": ""
+    "note": "",
+    "kind": "F",
+    "region": 2,
+    "months": 6,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Deuda en USD con mayor duración",
+    "usd": true
   },
   {
-    "code": "VOO",
-    "name": "Vanguard S&P 500 ETF",
-    "series": "NAV",
-    "l12": 8.44,
-    "annual5": 11.5,
+    "code": "GBMDIV2",
+    "name": "Deuda Corporativa Alto Rend.",
+    "series": "BO",
+    "l12": 4.373,
+    "annual5": null,
     "cut": "Nov. 2026",
-    "source": "https://advisors.vanguard.com/investments/products/voo/vanguard-s-and-p-500-etf",
-    "etf": true,
-    "group": "Renta Variable",
-    "note": ""
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMDIV2.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": "",
+    "kind": "F",
+    "region": 2,
+    "months": 37,
+    "risk": 3,
+    "minimum": 0,
+    "strategy": "Deuda corporativa de alto rendimiento y activos complementarios",
+    "usd": false
   },
   {
-    "code": "VT",
-    "name": "Vanguard Total World Stock ETF",
-    "series": "NAV",
-    "l12": 9.05,
-    "annual5": 9.88,
-    "cut": "Nov. 2026",
-    "source": "https://advisors.vanguard.com/investments/products/vt/vanguard-total-world-stock-etf",
-    "etf": true,
-    "group": "Renta Variable",
-    "note": ""
+    "code": "HEYG",
+    "series": "BO",
+    "kind": "F",
+    "region": 2,
+    "months": 13,
+    "risk": 3,
+    "minimum": 0,
+    "strategy": "Deuda internacional de alto rendimiento",
+    "name": "Deuda internacional de alto rendimiento",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_HEYG.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
   },
   {
-    "code": "VGT",
-    "name": "Vanguard Information Technology ETF",
-    "series": "NAV",
-    "l12": 13.41,
-    "annual5": 14.43,
-    "cut": "Nov. 2026",
-    "source": "https://advisors.vanguard.com/investments/products/vgt/vanguard-information-technology-etf",
-    "etf": true,
-    "group": "Renta Variable",
-    "note": ""
+    "code": "MPAGORF",
+    "series": "B1",
+    "kind": "F",
+    "region": 0,
+    "months": 1,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Deuda de corto plazo",
+    "name": "Deuda de corto plazo",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_MPAGORF.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
   },
   {
-    "code": "VUG",
-    "name": "Vanguard Morningstar Growth ETF",
-    "series": "NAV",
-    "l12": 0.52,
-    "annual5": 9.84,
+    "code": "GBMINT",
+    "name": "US Growth Equities",
+    "series": "BO",
+    "l12": 2.39,
+    "annual5": null,
     "cut": "Nov. 2026",
-    "source": "https://advisors.vanguard.com/investments/products/vug/vanguard-morningstar-growth-etf",
-    "etf": true,
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMINT.pdf",
+    "etf": false,
     "group": "Renta Variable",
-    "note": ""
+    "note": "",
+    "kind": "V",
+    "region": 1,
+    "months": 13,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Acciones del mercado estadounidense",
+    "usd": false
+  },
+  {
+    "code": "GBMAAA",
+    "name": "Global Innovation Fund",
+    "series": "BO",
+    "l12": 6.316,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMAAA.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": "",
+    "kind": "V",
+    "region": 1,
+    "months": 13,
+    "risk": 3,
+    "minimum": 0,
+    "strategy": "Innovación estadounidense",
+    "usd": false
+  },
+  {
+    "code": "GBMALFA",
+    "name": "Renta Variable Mexicana Eficiente",
+    "series": "BO",
+    "l12": 26.954,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMALFA.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": "",
+    "kind": "V",
+    "region": 0,
+    "months": 12,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Selección activa de acciones mexicanas y SIC",
+    "usd": false
+  },
+  {
+    "code": "GBMMOD",
+    "name": "México Top Picks",
+    "series": "BO",
+    "l12": null,
+    "annual5": null,
+    "cut": "Oct. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMMOD.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": "La ficha BO indica N/D.",
+    "kind": "V",
+    "region": 0,
+    "months": 13,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Acciones mexicanas",
+    "usd": false
+  },
+  {
+    "code": "GBMCRE",
+    "name": "México Small & Mid Caps",
+    "series": "BO",
+    "l12": 6.401,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMCRE.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": "",
+    "kind": "V",
+    "region": 0,
+    "months": 13,
+    "risk": 3,
+    "minimum": 0,
+    "strategy": "Acciones mexicanas de mediana y baja capitalización",
+    "usd": false
+  },
+  {
+    "code": "GBMNEAR",
+    "name": "Nearshoring Mexico",
+    "series": "BO",
+    "l12": 28.624,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMNEAR.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": "",
+    "kind": "V",
+    "region": 0,
+    "months": 36,
+    "risk": 3,
+    "minimum": 0,
+    "strategy": "Acciones vinculadas al nearshoring",
+    "usd": false
+  },
+  {
+    "code": "GBMV1",
+    "series": "BO",
+    "kind": "V",
+    "region": 0,
+    "months": 25,
+    "risk": 2,
+    "minimum": 1000000,
+    "strategy": "Acciones predominantemente mexicanas",
+    "name": "Acciones predominantemente mexicanas",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMV1.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBMV2",
+    "series": "BO",
+    "kind": "V",
+    "region": 0,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Acciones mexicanas",
+    "name": "Acciones mexicanas",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMV2.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM112",
+    "series": "BO",
+    "kind": "V",
+    "region": 0,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Acciones mexicanas con referencia al IPC",
+    "name": "Acciones mexicanas con referencia al IPC",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM112.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM113",
+    "series": "BO",
+    "kind": "V",
+    "region": 0,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Acciones mexicanas de gestión activa",
+    "name": "Acciones mexicanas de gestión activa",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM113.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM121",
+    "series": "BO",
+    "kind": "V",
+    "region": 0,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Acciones mexicanas de gestión activa",
+    "name": "Acciones mexicanas de gestión activa",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM121.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBMTRV",
+    "name": "Global Core Equities",
+    "series": "BO",
+    "l12": 11.537,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMTRV.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": "",
+    "kind": "V",
+    "region": 2,
+    "months": 13,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Índices internacionales de renta variable",
+    "usd": false
+  },
+  {
+    "code": "GBMAGR",
+    "series": "BO",
+    "kind": "V",
+    "region": 2,
+    "months": 13,
+    "risk": 3,
+    "minimum": 0,
+    "strategy": "Acciones y derivados",
+    "name": "Acciones y derivados",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMAGR.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM110",
+    "series": "BO",
+    "kind": "V",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Acciones y gestión del riesgo",
+    "name": "Acciones y gestión del riesgo",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM110.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM120",
+    "series": "BO",
+    "kind": "V",
+    "region": 2,
+    "months": 36,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Acciones diversificadas de bajo costo",
+    "name": "Acciones diversificadas de bajo costo",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM120.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GWPYSR",
+    "series": "BO",
+    "kind": "V",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Acciones diversificadas",
+    "name": "Acciones diversificadas",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GWPYSR.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "FMSKIN",
+    "series": "BO",
+    "kind": "V",
+    "region": 2,
+    "months": 13,
+    "risk": 3,
+    "minimum": 0,
+    "strategy": "Acciones de estrategia temática",
+    "name": "Acciones de estrategia temática",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_FMSKIN.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBMPBOL",
+    "series": "B",
+    "kind": "V",
+    "region": 2,
+    "months": 13,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Fondo de fondos principalmente de acciones",
+    "name": "Fondo de fondos principalmente de acciones",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPBOL.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM102",
+    "series": "B",
+    "kind": "M",
+    "region": 2,
+    "months": 12,
+    "risk": 2,
+    "minimum": 1000000,
+    "strategy": "Estrategia multiactivo discrecional",
+    "name": "Estrategia multiactivo discrecional",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM102.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM103",
+    "series": "B",
+    "kind": "M",
+    "region": 2,
+    "months": 12,
+    "risk": 2,
+    "minimum": 200000,
+    "strategy": "Estrategia multiactivo discrecional",
+    "name": "Estrategia multiactivo discrecional",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM103.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM104",
+    "series": "B",
+    "kind": "M",
+    "region": 2,
+    "months": 12,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Estrategia multiactivo discrecional",
+    "name": "Estrategia multiactivo discrecional",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM104.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM105",
+    "series": "BO1",
+    "kind": "M",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 50000,
+    "strategy": "Estrategia multiactivo discrecional",
+    "name": "Estrategia multiactivo discrecional",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM105.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM106",
+    "series": "BO",
+    "kind": "M",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 500000,
+    "strategy": "Estrategia multiactivo discrecional",
+    "name": "Estrategia multiactivo discrecional",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM106.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM114",
+    "series": "BO",
+    "kind": "M",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Estrategia nacional e internacional",
+    "name": "Estrategia nacional e internacional",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM114.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM116",
+    "series": "BO",
+    "kind": "M",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Estrategia multiactivo discrecional",
+    "name": "Estrategia multiactivo discrecional",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM116.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBM117",
+    "series": "BO",
+    "kind": "M",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Estrategia multiactivo discrecional",
+    "name": "Estrategia multiactivo discrecional",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBM117.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBMGLB",
+    "series": "B1",
+    "kind": "M",
+    "region": 2,
+    "months": 12,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Estrategia global flexible",
+    "name": "Estrategia global flexible",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMGLB.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GMP",
+    "series": "BO",
+    "kind": "M",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Estrategia multiactivo flexible",
+    "name": "Estrategia multiactivo flexible",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GMP.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GMP+",
+    "name": "Multiactivo de Todo el Mundo",
+    "series": "BO",
+    "l12": null,
+    "annual5": null,
+    "cut": "Serie y periodo por confirmar",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GMPMAS.pdf",
+    "etf": false,
+    "group": "Renta Variable",
+    "note": "Sin L12M verificable para la serie de la propuesta.",
+    "kind": "M",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Estrategia de retorno objetivo",
+    "usd": false
+  },
+  {
+    "code": "NUMC",
+    "series": "B0-B",
+    "kind": "M",
+    "region": 2,
+    "months": 37,
+    "risk": 2,
+    "minimum": 10000000,
+    "strategy": "Estrategia flexible con acceso restringido",
+    "name": "Estrategia flexible con acceso restringido",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_NUMC.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "GBMPDEU",
+    "name": "Portafolio Optimizado de Deuda",
+    "series": "B",
+    "l12": 6.125,
+    "annual5": null,
+    "cut": "Nov. 2026",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPDEU.pdf",
+    "etf": false,
+    "group": "Renta Fija",
+    "note": "",
+    "kind": "M",
+    "region": 2,
+    "months": 12,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Fondo de fondos de deuda con componente variable",
+    "usd": false
+  },
+  {
+    "code": "GBMPCON",
+    "series": "B",
+    "kind": "M",
+    "region": 2,
+    "months": 7,
+    "risk": 1,
+    "minimum": 0,
+    "strategy": "Fondo de fondos de deuda con complemento variable",
+    "name": "Fondo de fondos de deuda con complemento variable",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_GBMPCON.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "REGIOB",
+    "series": "B",
+    "kind": "M",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Fondo de fondos mixto",
+    "name": "Fondo de fondos mixto",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_REGIOB.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "REGIOC",
+    "series": "B",
+    "kind": "M",
+    "region": 2,
+    "months": 36,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Fondo de fondos mixto",
+    "name": "Fondo de fondos mixto",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_REGIOC.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "SAURORT",
+    "series": "BO",
+    "kind": "M",
+    "region": 2,
+    "months": 13,
+    "risk": 2,
+    "minimum": 5000000,
+    "strategy": "Estrategia global flexible",
+    "name": "Estrategia global flexible",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_SAURORT.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
+  },
+  {
+    "code": "DYNVAL",
+    "series": "BO",
+    "kind": "M",
+    "region": 2,
+    "months": 37,
+    "risk": 2,
+    "minimum": 0,
+    "strategy": "Estrategia dinámica nacional e internacional",
+    "name": "Estrategia dinámica nacional e internacional",
+    "source": "https://www.gbmfondos.com.mx/files/pdf/soluciones/fisicas/folleto/DIC_DYNVAL.pdf",
+    "l12": null,
+    "annual5": null,
+    "cut": "Consultar ficha",
+    "usd": false
   }
 ];
 const percent = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 3 });
@@ -491,7 +1009,7 @@ function instrument(row, fund) {
 
 function yieldCells(row, fund) {
   const five = fiveYear(fund);
-  cell(row, formatReturn(fund.l12), fund.etf ? "USD · NAV" : "");
+  cell(row, formatReturn(fund.l12), "");
   cell(row, formatReturn(five.value), five.label);
 }
 
@@ -504,117 +1022,190 @@ for (const fund of funds) {
 }
 
 // Repartir los centavos restantes por el mayor residuo mantiene exacto el total.
-function price(rows, cents) {
-  let left = cents;
-  for (const row of rows) {
-    const n = cents * row.bp;
-    row.cents = Math.floor(n / 10000);
-    row.rest = n % 10000;
-    left -= row.cents;
-  }
-  [...rows].sort((a,b)=>b.rest-a.rest).slice(0,left).forEach(r=>r.cents++);
-}
-
+const form = document.querySelector("#sim-form");
+const output = document.querySelector("#resultado");
 const terms = ["Fondo de emergencia","Recursos líquidos","Mediano plazo · 3 a 5 años","Largo plazo · más de 5 años"];
-const markets = ["México","EE. UU.","Europa","Asia","Global"];
+const markets = ["México","EE. UU.","Global"];
 const groups = [
-  ["01 · Destino del dinero",terms,[10,10,30,50]],
-  ["02 · Tipo de inversión",["Renta fija","Renta variable"],[60,40]],
-  ["03 · Mercados del portafolio",markets,[50,25,0,0,25]]
+  ["Destino del dinero",terms,[10,10,30,50]],
+  ["Tipo de inversión",["Renta fija","Renta variable"],[60,40]],
+  ["Mercados del portafolio",markets,[50,25,25]]
 ];
-const reasons = {
-  GBMGUBL:"Deuda gubernamental en pesos · 1 mes · liquidación el día de ejecución",
-  GBMF2:"Deuda de corto plazo · 1 mes · liquidación el día de ejecución",
-  GBMGUB:"Deuda gubernamental · 3 meses",
-  GBMF3:"Deuda de mediano plazo · desde 6 meses",
-  GBMPAT:"Deuda de mediano y largo plazo · 1 a 3 años",
-  GBMDINT:"Deuda internacional · más de 6 meses",
-  GBMDOL:"Instrumentos en USD · 3 meses",
-  GBMUSD:"Deuda en USD · 6 meses",
-  GBMINT:"Acciones y ETF del mercado americano · más de 1 año",
-  GBMAAA:"Innovación en EE. UU. · más de 1 año",
-  GBMALFA:"Selección activa de acciones mexicanas y SIC · 1 a 3 años",
-  GBMMOD:"Acciones nacionales · más de 1 año",
-  GBMTRV:"Índices internacionales · más de 1 año"
-};
 const pct = bp => percent.format(bp/100)+"%";
+const eligible = funds.filter(fund=>fund.kind!=="M");
+const profiles = ["alta","mediana","baja"];
+let portfolio, capital, requested, messages, allowed;
+const dollars = value => money.format(value/100);
+const byCode = code => funds.find(fund=>fund.code===code);
 
-// Un punto base equivale a 0.01%. El plazo y el riesgo prevalecen sobre la región.
-function propose([time,[fixed,equity],target], risk, usd) {
-  const rows=[], actual=markets.map(()=>0);
-  const stock=[0,0,0,Math.min(equity,Math.floor(time[3]*[.2,.65,1][risk]))];
-  stock[2]=Math.min(equity-stock[3],Math.floor(time[2]*[10,40,80][risk]/100));
-  const rv=stock[2]+stock[3];
-  let dollar=usd?Math.min(time[2]+time[3]-rv,[500,1000,2000][risk]):0;
-  const dollars=dollar;
-  function add(term,code,bp,region=0) {
-    if (!bp) return;
-    rows.push({term,code,bp,region});
-    actual[region]+=bp;
-  }
-  add(0,"GBMGUBL",time[0]);
-  add(1,risk?"GBMF2":"GBMGUBL",time[1]);
-  // Reservar exposición estadounidense para acciones y global para deuda y acciones.
-  const us=Math.min(rv,target[1]);
-  let mexico=Math.min(Math.max(0,target[0]-actual[0]),10000-actual[0]-dollar-us);
-  for(const t of [2,3]){
-    let debt=time[t]-stock[t];
-    const fx=Math.min(debt,dollar);
-    add(t,t===2?"GBMDOL":"GBMUSD",fx,4);
-    dollar-=fx;
-    debt-=fx;
-    const local=Math.min(debt,mexico);
-    add(t,!risk?"GBMGUB":t===2?"GBMF3":"GBMPAT",local);
-    mexico-=local;
-    add(t,"GBMDINT",debt-local,4);
-  }
-  let america=us;
-  for(const t of [3,2]){
-    const usa=Math.min(stock[t],america);
-    const innovation=t===3 && risk===2?Math.floor(usa/5):0;
-    add(t,"GBMINT",usa-innovation,1);
-    add(t,"GBMAAA",innovation,1);
-    america-=usa;
-    const local=Math.min(stock[t]-usa,mexico);
-    add(t,risk===2?"GBMALFA":"GBMMOD",local);
-    mexico-=local;
-    add(t,"GBMTRV",stock[t]-usa-local,4);
-  }
-  const notes=[
-    "Renta fija "+pct(10000-rv)+" · Renta variable "+pct(rv)+" · Fondos en dólares "+pct(dollars),
-    "Mercados (propuesta / objetivo)",
-    markets.map((m,i)=>m+" "+pct(actual[i])+" / "+pct(target[i])).join("  ·  ")
-  ];
-  if(rv<equity) notes.push("Se trasladó "+pct(equity-rv)+" de acciones a deuda por los límites de plazo y aversión al riesgo.");
-  if(usd&&!dollars) notes.push("Sin deuda disponible a mediano o largo plazo para el fondo en dólares.");
-  if(target[2]+target[3]) notes.push("No se verificó un fondo exclusivo de Europa o Asia. Se usa la estrategia global como alternativa, sin asegurar esos pesos regionales.");
-  if(actual.some((v,i)=>v!==target[i])) notes.push("La mezcla regional difiere del objetivo. Se priorizaron la liquidez, el tipo de activo y la preferencia de dólares. Solo se asignan acciones a EE. UU. como mercado específico.");
-  if(time[0]+time[1]) notes.push("La porción de corto plazo supone al menos un mes y operaciones en días hábiles dentro del horario del fondo.");
-  return {rows:rows.sort((a,b)=>a.term-b.term),notes};
-}
-
-const form=document.querySelector("#sim-form");
-const output=document.querySelector("#resultado");
-document.querySelector("#groups").innerHTML=groups.map(([title,labels,defaults],i)=>
+document.querySelector("#groups").innerHTML = groups.map(([title,labels,defaults],i)=>
   `<fieldset><legend>${title}</legend><div class="fields">${labels.map((label,j)=>
-    `<label>${label} (%)<input type="number" required min="0" max="100" step=".01" inputmode="decimal" name="g${i}_${j}" value="${defaults[j]}"></label>`).join("")}</div>
-    <output aria-live="polite"></output><progress max="100" aria-label="${title}"></progress></fieldset>`).join("");
+  `<label>${label} (%)<input type="number" required min="0" max="100" step=".01" inputmode="decimal" value="${defaults[j]}"></label>`).join("")}</div>
+  <output aria-live="polite"></output></fieldset>`).join("");
 
 function readGroups(){
   return [...form.querySelectorAll("fieldset")].map(block=>{
     const inputs=[...block.querySelectorAll("input")];
-    const values=inputs.map(input=>Math.round(input.valueAsNumber*100)||0);
-    const sum=values.reduce((a,b)=>a+b,0);
-    const warning=sum===10000?"":(sum<10000?"Falta ":"Sobra ")+pct(Math.abs(10000-sum));
-    block.querySelector("output").textContent="Total "+pct(sum)+" · "+(warning||"Completo");
-    block.querySelector("progress").value=sum/100;
-    inputs[0].setCustomValidity(warning);
-    return values;
+    const weights=inputs.map(input=>Math.round(input.valueAsNumber*100)||0);
+    const sum=weights.reduce((a,b)=>a+b,0);
+    const error=sum===10000?"":"El total debe sumar 100%.";
+    inputs[0].setCustomValidity(error);
+    block.querySelector("output").textContent="Total "+pct(sum)+(error?" · "+error:"");
+    return weights;
   });
 }
+
+// Redondea cada tramo sobre límites acumulados y conserva el importe exacto.
+function toCents(weights, amount){
+  let exact=0;
+  let rounded=0;
+  return weights.map(weight=>{
+    exact+=weight;
+    const next=Math.round(exact*amount/10000);
+    const part=next-rounded;
+    rounded=next;
+    return part;
+  });
+}
+function build(time, target, risk, usd){
+  const rows=new Map();
+  const exposure=[0,0,0];
+  const debt=Math.round(capital*requested[0]/10000);
+  const stages=toCents(time,capital);
+  let stocks=capital-debt;
+  const stockStages=[0,0,0,0];
+  for(const i of [3,2]){
+    stockStages[i]=Math.min(stocks,stages[i]);
+    stocks-=stockStages[i];
+  }
+  function allocate(amount,kind,term,wantsUsd){
+    while(amount>0){
+      const candidates=allowed.filter(fund=>fund.kind===kind && fund.usd===wantsUsd && fund.minimum*100<=(rows.get(fund.code)?.cents||0)+amount &&
+        (term<2?["GBMGUBL","GBMF2"].includes(fund.code):fund.months<=(term===2?36:60)));
+      const score=fund=> {
+        const gap=target[fund.region]-10000*exposure[fund.region]/capital;
+        const riskDistance=Math.abs(fund.risk-(kind==="F"?risk:risk+1));
+        const used=(rows.get(fund.code)?.cents||0)/capital;
+        return (gap>0?4:0)-riskDistance*(risk===0?3:1.4)-used*4+
+          (term>=2?Math.min(fund.months,36)/36:0)+(fund.code==="GBMGUBL"&&term===0?5:0);
+      };
+      candidates.sort((a,b)=>score(b)-score(a));
+      const fund=candidates[0];
+      if(!fund)return amount;
+      const previous=rows.get(fund.code);
+      const regionalGap=Math.round(target[fund.region]*capital/10000)-exposure[fund.region];
+      const part=regionalGap>0?Math.min(amount,Math.max(regionalGap,fund.minimum*100-(previous?.cents||0))):amount;
+      const row=previous||{fund,cents:0,terms:new Set()};
+      row.cents+=part;
+      row.terms.add(term);
+      rows.set(fund.code,row);
+      exposure[fund.region]+=part;
+      amount-=part;
+    }
+    return 0;
+  }
+  let fx=usd?Math.round(capital*[.05,.10,.20][risk]):0;
+  stages.forEach((amount,i)=>{
+    const fixed=amount-stockStages[i];
+    const slice=i>=2?Math.min(fx,fixed):0;
+    const used=slice-allocate(slice,"F",i,true);
+    fx-=used;
+    allocate(fixed-used,"F",i,false);
+    allocate(stockStages[i],"V",i,false);
+  });
+  if(usd && fx)messages.push("El tramo de deuda de mediano y largo plazo limita el objetivo de fondos en dólares.");
+  return rows;
+}
+
+const body=document.querySelector("#allocation");
+const selector=document.querySelector("#add-fund");
+function refresh(){
+  let sum=0;
+  let fixed=0;
+  const exposure=[0,0,0];
+  let minimumOK=true;
+  for(const {fund,cents,tr} of portfolio.values()){
+    sum+=cents;
+    exposure[fund.region]+=cents;
+    if(fund.kind==="F")fixed+=cents;
+    if(cents<fund.minimum*100 || !cents)minimumOK=false;
+    const bp=10000*cents/capital;
+    const weight=tr.querySelector("[data-weight]");
+    const amount=tr.querySelector("[data-amount]");
+    if(document.activeElement!==weight)weight.value=Number((bp/100).toFixed(6));
+    if(document.activeElement!==amount)amount.value=(cents/100).toFixed(2);
+    tr.querySelector(".printed-weight").textContent=pct(bp);
+    tr.querySelector(".printed-amount").textContent=dollars(cents);
+  }
+  const equity=sum-fixed;
+  const fixedTarget=Math.round(capital*requested[0]/10000);
+  const mixOK=fixed===fixedTarget && equity===capital-fixedTarget;
+  document.querySelector("#total").textContent=dollars(sum);
+  document.querySelector("#total-pct").textContent=pct(10000*sum/capital);
+  document.querySelector("#mix-note").textContent="La estrategia sugerida reparte "+pct(requested[0])+" en instrumentos de renta fija y "+pct(requested[1])+" en renta variable.";
+  document.querySelector("#allocation-result").textContent=
+    "Cartera actual · Renta fija "+pct(10000*fixed/capital)+" · Renta variable "+pct(10000*equity/capital)+"\n"+
+    markets.map((market,i)=>market+" "+pct(10000*exposure[i]/capital)).join(" · ")+"\n"+messages.join("\n");
+  const editsValid=[...body.querySelectorAll("input")].every(input=>input.validity.valid);
+  document.querySelector("#validation").textContent=!editsValid?"Revisa los valores introducidos.":!minimumOK?"Verifica el importe mínimo de cada fondo y elimina las posiciones en cero.":mixOK?"Distribución completa. Puedes guardar el PDF y adjuntarlo en WhatsApp o correo.":"Ajusta la cartera para completar "+dollars(capital)+" y conservar la mezcla elegida. Diferencia en renta fija "+dollars(fixedTarget-fixed)+" y en renta variable "+dollars(capital-fixedTarget-equity)+".";
+  document.querySelector("#print").disabled=!(mixOK&&minimumOK&&editsValid);
+}
+
+function render(){
+  body.replaceChildren();
+  for(const row of portfolio.values()){
+    const {fund,terms:destinations}=row;
+    const tr=body.insertRow();
+    row.tr=tr;
+    instrument(tr,fund);
+    tr.querySelector("small").textContent=fund.series+" · "+fund.strategy+" · Horizonte de referencia "+fund.months+" meses"+(destinations.size?" · "+[...destinations].map(i=>terms[i]).join(" / "):" · Agregado manualmente");
+    for(const [type,max,step,label] of [["weight",100,".000001","Porcentaje"],["amount",capital/100,".01","Importe en MXN"]]){
+      const td=cell(tr,"");
+      const input=document.createElement("input");
+      input.type="number";
+      input.min=0;
+      input.max=max;
+      input.step=step;
+      input.required=true;
+      input.dataset[type]="";
+      input.setAttribute("aria-label",label+" de "+fund.code);
+      const printed=document.createElement("span");
+      printed.className="print-value printed-"+type;
+      td.append(input,printed);
+      input.addEventListener("input",()=>{
+        if(input.validity.valid)row.cents=Math.round(input.valueAsNumber*(type==="weight"?capital/100:100));
+        refresh();
+      });
+      input.addEventListener("blur",refresh);
+    }
+    yieldCells(tr,fund);
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.textContent="Eliminar";
+    remove.setAttribute("aria-label","Eliminar "+fund.code);
+    remove.addEventListener("click",()=>{portfolio.delete(fund.code);render();selector.focus()});
+    const action=cell(tr,"");
+    action.className="editor";
+    action.append(remove);
+  }
+  selector.replaceChildren(new Option("Seleccionar",""));
+  for(const fund of allowed.filter(f=>!portfolio.has(f.code)&&f.minimum*100<=capital).sort((a,b)=>a.code.localeCompare(b.code))){
+    selector.add(new Option(fund.code+" · "+fund.strategy,fund.code));
+  }
+  refresh();
+}
+
+document.querySelector("#add").addEventListener("click",()=>{
+  if(!selector.value||portfolio.has(selector.value))return;
+  portfolio.set(selector.value,{fund:byCode(selector.value),cents:0,terms:new Set()});
+  render();
+  body.lastElementChild.querySelector("input").focus();
+});
+document.querySelector("#print").addEventListener("click",()=>window.print());
 form.addEventListener("input",()=>{
   output.hidden=true;
   form.elements.name.setCustomValidity("");
+  form.elements.amount.setCustomValidity("");
   readGroups();
 });
 readGroups();
@@ -623,26 +1214,22 @@ form.addEventListener("submit",event=>{
   const values=new FormData(form);
   const name=values.get("name").trim();
   form.elements.name.setCustomValidity(name?"":"Escribe tu nombre.");
-  const answers=readGroups();
+  const [time,mix,target]=readGroups();
   if(!form.reportValidity())return;
-  const risk=Number(values.get("risk"));
-  const cents=Math.round(Number(values.get("amount"))*100);
-  const {rows,notes}=propose(answers,risk,values.get("usd")==="1");
-  price(rows,cents);
-  const body=document.querySelector("#allocation");
-  body.replaceChildren();
-  for(const position of rows){
-    const fund=funds.find(f=>f.code===position.code);
-    const row=body.insertRow();
-    instrument(row,fund);
-    row.querySelector("small").textContent=fund.series+" · "+terms[position.term]+" · "+reasons[fund.code];
-    cell(row,pct(position.bp));
-    cell(row,money.format(position.cents/100));
-    yieldCells(row,fund);
+  if(mix[0]<time[0]+time[1]){
+    form.elements.amount.setCustomValidity("La renta fija debe cubrir el porcentaje de emergencia y recursos líquidos. Ajusta esos porcentajes o aumenta la renta fija.");
+    form.elements.amount.reportValidity();
+    return;
   }
-  document.querySelector("#profile-result").textContent=name+" · Aversión al riesgo "+["alta","mediana","baja"][risk];
-  document.querySelector("#allocation-result").textContent=notes.join("\n");
-  document.querySelector("#total").textContent=money.format(cents/100);
+  capital=Math.round(Number(values.get("amount"))*100);
+  requested=mix;
+  messages=[];
+  const risk=Number(values.get("risk"));
+  const usd=values.get("usd")==="1";
+  allowed=eligible.filter(fund=>usd||!fund.usd);
+  portfolio=build(time,target,risk,usd);
+  document.querySelector("#profile-result").textContent=name+" · "+dollars(capital)+" MXN · Aversión al riesgo "+profiles[risk];
+  render();
   output.hidden=false;
   output.focus();
 });
